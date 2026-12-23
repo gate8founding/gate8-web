@@ -481,7 +481,7 @@
       <div class="enquire" id="enquire">
         <h3 class="sell-h" style="margin-top:0">Make an enquiry</h3>
         <p class="sub" style="font-size:16px">Tell us which route you are interested in and we will be in touch. If you have downloaded your digits, we will already have them to talk through with you.</p>
-        <p class="pick" id="enquiryPick" hidden>You picked <strong id="enquiryPackage"></strong>. Mention it in your enquiry below.</p>
+        <p class="pick" id="enquiryPick" hidden>You picked <strong id="enquiryPackage"></strong>. <span id="enquiryPickNote">We have added it to your message below.</span></p>
         <div class="enquiry-gate" id="enquiryGate">
           <p>This enquiry form is provided by HubDub and uses cookies to work.</p>
           <button type="button" class="btn btn-solid" id="loadEnquiryForm">Accept cookies and load the form</button>
@@ -891,13 +891,15 @@
   }
 
   /* ---- Work with Shanaze: load the enquiry form only after the visitor agrees to cookies ---- */
-  // The route someone clicked is passed into the GHL form as a URL parameter, which GHL uses to
-  // pre-fill a field whose Unique Key is "kyd_route" (a dropdown with RESET, REBUILD, BREAKTHROUGH, PERFORM).
-  // Only the route name is sent, nothing personal.
-  var ENQ_ROUTE_KEY = 'kyd_route', enqRoute = '';
+  // The route someone clicked pre-writes the form's message box through a URL parameter. GHL pre-fills
+  // text fields by their Unique Key; its dropdowns expose no such key, so they cannot be pre-selected.
+  // ENQ_MSG_KEY is the Unique Key of the form's "Anything you'd like us to know?" box (multi_line_3tas).
+  // If that box is deleted or recreated in the GHL form builder, update this key to match.
+  // Only the route name is sent in the address, nothing personal.
+  var ENQ_MSG_KEY = 'multi_line_3tas', enqRoute = '';
   function enquirySrc() {
     var f = $('inline-TNzJ0sIbEPKUYH9cyerb'), base = f.getAttribute('data-src');
-    return enqRoute ? base + (base.indexOf('?') < 0 ? '?' : '&') + ENQ_ROUTE_KEY + '=' + encodeURIComponent(enqRoute) : base;
+    return enqRoute ? base + (base.indexOf('?') < 0 ? '?' : '&') + ENQ_MSG_KEY + '=' + encodeURIComponent('I am interested in the ' + enqRoute + ' route.') : base;
   }
   var loadFormBtn = $('loadEnquiryForm');
   if (loadFormBtn) loadFormBtn.addEventListener('click', function () {
@@ -910,9 +912,12 @@
     var a = e.target.closest('[data-package]'); if (!a) return;
     $('enquiryPackage').textContent = a.getAttribute('data-package');
     $('enquiryPick').hidden = false;
-    enqRoute = a.getAttribute('data-route') || '';
-    var f = $('inline-TNzJ0sIbEPKUYH9cyerb');
-    if (!f.hidden && enqRoute) f.src = enquirySrc();   // form already open: reload it with the new route selected
+    // Before the form is opened the route is pre-written into its message box. Once it is open we do not
+    // reload it: GHL keeps a draft of the form in the visitor's browser and would ask "Continue your
+    // unfinished submission?". So the visitor is asked to mention the new route themselves.
+    var open = !$('inline-TNzJ0sIbEPKUYH9cyerb').hidden;
+    if (!open) enqRoute = a.getAttribute('data-package') || '';   // e.g. "REBUILD (£995)"
+    $('enquiryPickNote').textContent = open ? 'Please mention it in your message below.' : 'We have added it to your message below.';
   });
 
   /* ---- Clear ---- */
