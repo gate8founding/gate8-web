@@ -72,6 +72,10 @@
     th { border-bottom: none; padding-bottom: 0; }
     td { border-bottom: none; padding: 4px 0; }
     tr { padding-bottom: 14px; border-bottom: 1px solid var(--bone-2); }
+    /* Version history: show a label beside each value instead of a detached header row */
+    .vtable tr:first-child { display: none; }
+    .vtable td { display: grid; grid-template-columns: 110px 1fr; gap: 10px; }
+    .vtable td::before { content: attr(data-label); font-family: var(--mono); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--dirt); padding-top: 3px; }
   }
 </style>
 </head>
@@ -87,7 +91,7 @@
 <main class="container">
   <div class="doc-eyebrow">Legal</div>
   <h1>Privacy Policy</h1>
-  <div class="doc-meta">Last Updated: March 2026</div>
+  <div class="doc-meta">Version 0.2 · Last Updated: December 2026 · <a href="#version-history">Version history</a></div>
 
   <section>
     <h2>1. Introduction</h2>
@@ -98,6 +102,7 @@
       <li>The Gate8 software platform</li>
       <li>Gate8 consultancy services</li>
       <li>Gate8 media and Gate8 commercial delivery</li>
+      <li>Know Your Digits™ and the Win From Anywhere mentoring programmes with Shanaze Reade</li>
       <li>Any associated communication channels, documents, forms, or digital resources</li>
     </ul>
     <p>(collectively, the "Service").</p>
@@ -154,6 +159,15 @@
       <li>Messages exchanged via email, chat, or within the platform</li>
     </ul>
     <p>This information is used only to deliver the service you have requested.</p>
+
+    <h3 id="know-your-digits">e. Know Your Digits™ and mentoring enquiries</h3>
+    <p>Know Your Digits™ is a self-reflection tool created by Shanaze Reade, available at wearegate8.com/know-your-digits-mentoring. It works in three stages:</p>
+    <ul>
+      <li><strong>While you use it:</strong> your scores, priorities, notes and written answers are kept in your own browser (local storage) on your device. They are not sent to us. They stay there until you clear them, using the "Clear my answers from this device" button or your browser's site data settings. The page itself does not set cookies.</li>
+      <li><strong>If you choose to download your PDF:</strong> we ask for your name and email address and for you to tick a consent box. When you download your PDF, a copy of your answers is also stored securely on our system at Gate8. It is held in our GoHighLevel account as a contact record tagged "KYD-Questionnaire", with a note of your scores, priorities and written answers. We keep it so that we can talk it through with you, and work with you on it, if you would like to.</li>
+      <li><strong>If you make a mentoring enquiry:</strong> the enquiry form is loaded only after you accept cookies. The details you enter go into the same Gate8 account so that we can reply to you.</li>
+    </ul>
+    <p><strong>Sensitive information.</strong> Your answers may include details about your health, faith, money and relationships. Some of this can be "special category" personal data under UK GDPR. We store a copy only if you give your explicit consent by ticking the box before you download. Your consent covers storing the copy and using it to talk it through with you. It is not consent to marketing emails. You can withdraw your consent and ask us to delete your copy at any time by emailing <a href="mailto:james@wearegate8.com">james@wearegate8.com</a> from the address you used. Withdrawing consent does not affect anything we did before you withdrew it.</p>
   </section>
 
   <section>
@@ -162,6 +176,8 @@
     <table>
       <tr><th>Purpose</th><th>Legal Basis</th></tr>
       <tr><td>To provide coaching or consultancy services</td><td>Contractual necessity</td></tr>
+      <tr><td>To store a copy of your Know Your Digits™ answers when you download your PDF, and to talk it through with you</td><td>Consent (explicit consent for any special category data)</td></tr>
+      <tr><td>To respond to a mentoring enquiry and take steps you ask for before you sign up</td><td>Steps taken at your request before entering a contract</td></tr>
       <tr><td>To communicate with you regarding sessions, deliverables, or support</td><td>Legitimate interest</td></tr>
       <tr><td>To process payments</td><td>Contractual necessity</td></tr>
       <tr><td>To improve the Service or develop new offerings</td><td>Legitimate interest</td></tr>
@@ -176,6 +192,7 @@
       <li>Coaching/Consultancy/Event Participation notes: held for up to 24 months unless you request earlier deletion</li>
       <li>Financial records: stored for 6 years as required by HMRC</li>
       <li>Call recordings: deleted within 30 days unless otherwise agreed</li>
+      <li>Know Your Digits™ copies and mentoring enquiries: held for up to 24 months from submission unless you ask for earlier deletion. If you become a mentoring client, the coaching notes retention period above applies instead</li>
     </ul>
     <p>You may request deletion at any time, subject to legal obligations.</p>
   </section>
@@ -185,7 +202,8 @@
     <p>We only share data with trusted providers necessary to operate our business:</p>
     <table>
       <tr><th>Processor</th><th>Purpose</th><th>Location</th></tr>
-      <tr><td>GoHighLevel LLC</td><td>Platform infrastructure</td><td>USA</td></tr>
+      <tr><td>GoHighLevel LLC</td><td>Platform infrastructure, CRM, forms and storage of Know Your Digits™ copies and mentoring enquiries</td><td>USA</td></tr>
+      <tr><td>Cloudflare, Inc.</td><td>Website hosting, security, and handling of Know Your Digits™ submissions</td><td>Global network (USA)</td></tr>
       <tr><td>Stripe Payments Europe Ltd</td><td>Payment processing</td><td>EU/USA</td></tr>
       <tr><td>Google LLC</td><td>Analytics and website tracking</td><td>USA</td></tr>
       <tr><td>Zoom / Google Meet / Calendly (if used)</td><td>Coaching session delivery and scheduling</td><td>Various</td></tr>
@@ -219,6 +237,7 @@
       <li>Request data portability</li>
     </ul>
     <p>Contact: <a href="mailto:james@wearegate8.com">james@wearegate8.com</a></p>
+    <p>To have the copy of your Know Your Digits™ answers deleted, email us from the address you used when you downloaded your PDF.</p>
     <p>We respond within one calendar month.</p>
   </section>
 
@@ -233,12 +252,14 @@
       <li>Limited access to coaching/consultancy notes</li>
       <li>Regular security reviews</li>
     </ul>
+    <p>Copies of Know Your Digits™ answers are sent to us over an encrypted (HTTPS) connection and held in our GoHighLevel account, which only the Gate8 team can access.</p>
     <p>Clients are responsible for maintaining the security of their own sub-accounts.</p>
   </section>
 
   <section>
     <h2>10. Cookies</h2>
     <p>Gate8 uses cookies for login, security, and analytics. Details are provided in our <a href="cookies.html">Cookie Policy</a>.</p>
+    <p>The Know Your Digits™ page does not set cookies. It uses your browser's local storage to keep your answers on your device while you work. The mentoring enquiry form is provided through our platform and is loaded only after you accept cookies.</p>
   </section>
 
   <section>
@@ -265,14 +286,26 @@
 
   <section>
     <h2>14. Changes to This Policy</h2>
-    <p>We may update this Privacy Policy periodically. The latest version will always be available at wearegate8.com/privacy with the "Last Updated" date shown in the table below.</p>
-    <div class="version-card">
-      <div><span class="vc-label">Version</span><span class="vc-value">0.1</span></div>
-      <div><span class="vc-label">Date</span><span class="vc-value">03.2026</span></div>
-      <div><span class="vc-label">Author</span><span class="vc-value">Gate8</span></div>
-      <div><span class="vc-label">Summary of changes</span><span class="vc-value">Initial version</span></div>
-      <div><span class="vc-label">Approved</span><span class="vc-value">Approved June 2026</span></div>
-    </div>
+    <p>We may update this Privacy Policy periodically. The latest version will always be available at wearegate8.com/privacy, with the version number and "Last Updated" date shown at the top of this page. Every version is listed below with a summary of what changed. To see the full text of an earlier version, email <a href="mailto:james@wearegate8.com">james@wearegate8.com</a>.</p>
+
+    <h3 id="version-history">Version history</h3>
+    <table class="vtable">
+      <tr><th>Version</th><th>Date</th><th>Author</th><th>Summary of changes</th><th>Approval</th></tr>
+      <tr>
+        <td data-label="Version"><span><strong>0.2</strong> (current)</span></td>
+        <td data-label="Date">12.2026</td>
+        <td data-label="Author">Gate8</td>
+        <td data-label="Changes">Added Know Your Digits™ and mentoring enquiries: what is stored and when (section 3e), explicit consent for special category data, legal basis, 24-month retention, deletion on request, security and cookies. Added Cloudflare as a sub-processor and expanded the GoHighLevel entry. Replaced the single version card with this version history.</td>
+        <td data-label="Approval">Awaiting approval</td>
+      </tr>
+      <tr>
+        <td data-label="Version">0.1</td>
+        <td data-label="Date">03.2026</td>
+        <td data-label="Author">Gate8</td>
+        <td data-label="Changes">Initial version</td>
+        <td data-label="Approval">Approved June 2026</td>
+      </tr>
+    </table>
   </section>
 </main>
 

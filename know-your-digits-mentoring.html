@@ -1,3 +1,849 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GATE8</title></head>
-<body style="font-family:system-ui,sans-serif;background:#0A0A0A;color:#F4F1EC;display:grid;place-items:center;min-height:100vh;margin:0"><p>Coming soon.</p></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Know Your Digits™ · GATE8 · A course by Shanaze Reade</title>
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="description" content="Know Your Digits: a GATE8 personal-development workshop by Shanaze Reade. Explore the 12 digits of your life, scan where you are today, set your priorities, build your personal barcode and choose one action for the next seven days." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800;900&family=Archivo:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --ink: #0A0A0A;
+    --ink-2: #161618;
+    --ink-3: #232327;
+    --bone: #F4F1EC;
+    --bone-2: #E7E2D8;
+    --dirt: #8E8A82;
+    --dirt-deep: #4A4640;
+    --cyan: #16D4C6;
+    --magenta: #FF04FF;
+    --lime: #D2FF00;
+    --display: "Poppins", system-ui, sans-serif;
+    --sans: "Archivo", system-ui, sans-serif;
+    --serif: "Instrument Serif", Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+  html, body { background: var(--ink); color: var(--bone); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  img { display: block; max-width: 100%; }
+  a { color: inherit; }
+  button { font: inherit; color: inherit; cursor: pointer; }
+  :focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+  .wrap { width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 28px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* ---- Nav ---- */
+  .nav { position: sticky; top: 0; z-index: 50; background: rgba(10,10,10,.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(244,241,236,.08); }
+  .nav .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 12px; padding-bottom: 12px; }
+  .nav img { height: 38px; }
+  .nav-right { display: flex; align-items: center; gap: 18px; font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; }
+  .nav-right a { text-decoration: none; color: rgba(244,241,236,.7); }
+  .nav-right a:hover { color: var(--cyan); }
+  .progress { display: flex; align-items: center; gap: 10px; color: var(--dirt); }
+  .progress-bar { width: 110px; height: 4px; background: var(--ink-3); border-radius: 2px; overflow: hidden; }
+  .progress-bar span { display: block; height: 100%; width: 0; background: var(--lime); transition: width .3s; }
+
+  /* ---- Hero ---- */
+  .hero { padding: 90px 0 70px; background: var(--bone); color: var(--ink);
+    background-image: linear-gradient(rgba(10,10,10,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(10,10,10,.045) 1px, transparent 1px);
+    background-size: 64px 64px; }
+  .eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--dirt-deep); }
+  .hero h1 { font-family: var(--display); font-weight: 800; text-transform: uppercase; line-height: .95; letter-spacing: -.01em; font-size: clamp(54px, 11vw, 150px); margin: 22px 0 26px; }
+  .hero h1 .offset { position: relative; display: inline-block; }
+  .hero h1 .offset::before, .hero h1 .offset::after { content: attr(data-text); position: absolute; inset: 0; pointer-events: none; }
+  .hero h1 .tm { font-family: var(--sans); font-weight: 600; font-size: .13em; letter-spacing: 0; vertical-align: top; position: relative; top: .9em; margin-left: .25em; color: var(--dirt-deep); }
+  .hero h1 .offset::before { color: var(--magenta); transform: translate(7px,7px); z-index: -1; }
+  .hero h1 .offset::after { color: var(--cyan); transform: translate(-7px,-7px); z-index: -1; }
+  .hero p.lede { font-family: var(--serif); font-size: clamp(22px, 2.6vw, 32px); line-height: 1.25; max-width: 720px; color: var(--ink); }
+  .hero-meta { display: flex; flex-wrap: wrap; gap: 14px 28px; margin-top: 30px; align-items: center; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; border: 0; padding: 16px 24px; font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; transition: transform .2s, box-shadow .2s, background .2s; }
+  .btn-lime { background: var(--ink); color: var(--lime); }
+  .btn-lime:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--lime); background: var(--ink); }
+  .btn-ghost { background: transparent; color: var(--bone); border: 1px solid rgba(244,241,236,.35); }
+  .btn-ghost:hover { border-color: var(--lime); color: var(--lime); }
+  .btn-solid { background: var(--lime); color: var(--ink); }
+  .btn-solid:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--magenta); }
+  .byline { font-family: var(--mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--dirt-deep); }
+  .privacy-note { margin-top: 26px; font-size: 14px; color: var(--dirt-deep); max-width: 620px; line-height: 1.5; }
+
+  /* ---- Sections ---- */
+  section.block { padding: 84px 0; border-top: 1px solid rgba(244,241,236,.08); }
+  .step { font-family: var(--mono); font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--cyan); display: flex; align-items: center; gap: 12px; }
+  .step::before { content: ""; width: 28px; height: 1px; background: var(--cyan); }
+  h2 { font-family: var(--display); font-weight: 800; text-transform: uppercase; letter-spacing: -.01em; line-height: 1; font-size: clamp(34px, 5vw, 64px); margin: 14px 0 16px; }
+  .sub { color: rgba(244,241,236,.72); font-size: 17px; line-height: 1.6; max-width: 680px; }
+  .message { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: rgba(244,241,236,.1); margin-top: 38px; border: 1px solid rgba(244,241,236,.1); }
+  .message div { background: var(--ink); padding: 26px 24px; }
+  .message strong { display: block; font-family: var(--display); font-size: 26px; font-weight: 800; letter-spacing: -.01em; margin-bottom: 8px; }
+  .message div:nth-child(1) strong { color: var(--cyan); }
+  .message div:nth-child(2) strong { color: var(--magenta); }
+  .message div:nth-child(3) strong { color: var(--lime); }
+  .message span { color: rgba(244,241,236,.7); font-size: 15px; line-height: 1.5; }
+
+  /* ---- Digit cards ---- */
+  .digit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 40px; }
+  .dcard { border: 1px solid rgba(244,241,236,.12); background: var(--ink-2); padding: 22px 22px 24px; transition: border-color .2s, transform .2s; }
+  .dcard:hover { border-color: var(--cyan); transform: translateY(-3px); }
+  .dnum { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--lime); }
+  .dcard h3 { font-family: var(--display); font-weight: 700; font-size: 20px; margin: 8px 0 8px; line-height: 1.15; }
+  .dcard p { font-size: 14.5px; line-height: 1.5; color: rgba(244,241,236,.72); }
+  .dcard .q { margin-top: 12px; font-family: var(--serif); font-style: italic; font-size: 18px; line-height: 1.25; color: var(--bone); }
+
+  /* ---- Scan ---- */
+  .scan-list { margin-top: 38px; display: grid; gap: 12px; }
+  .srow { display: grid; grid-template-columns: 48px minmax(200px, 1.1fr) minmax(260px, 1.5fr) minmax(200px, 1.4fr); gap: 18px; align-items: center; border: 1px solid rgba(244,241,236,.1); background: var(--ink-2); padding: 16px 20px; }
+  .srow .n { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--lime); }
+  .srow .t { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.2; }
+  .rate { display: flex; align-items: center; gap: 14px; }
+  .rate output { font-family: var(--display); font-weight: 800; font-size: 28px; min-width: 40px; text-align: right; color: var(--dirt); }
+  .rate.set output { color: var(--lime); }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; }
+  input[type=range]::-webkit-slider-runnable-track { height: 4px; background: var(--ink-3); border-radius: 2px; }
+  input[type=range]::-moz-range-track { height: 4px; background: var(--ink-3); border-radius: 2px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 22px; height: 22px; margin-top: -9px; border-radius: 50%; background: var(--dirt); border: 3px solid var(--ink); box-shadow: 0 0 0 1px var(--dirt); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--dirt); border: 3px solid var(--ink); box-shadow: 0 0 0 1px var(--dirt); }
+  .rate.set input[type=range]::-webkit-slider-thumb { background: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+  .rate.set input[type=range]::-moz-range-thumb { background: var(--lime); box-shadow: 0 0 0 1px var(--lime); }
+  .scale { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 10px; letter-spacing: .1em; color: var(--dirt); margin-top: 2px; }
+  textarea, input[type=text], select { width: 100%; background: var(--ink); color: var(--bone); border: 1px solid rgba(244,241,236,.18); padding: 12px 14px; font-family: var(--sans); font-size: 15px; line-height: 1.45; border-radius: 0; }
+  textarea { resize: vertical; min-height: 46px; }
+  textarea:focus, input[type=text]:focus, select:focus { outline: none; border-color: var(--cyan); }
+  ::placeholder { color: #6d6a64; }
+  .note-hint { font-size: 13px; color: var(--dirt); margin-top: 22px; }
+
+  /* ---- Rank ---- */
+  .rank-tools { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .rank-tools .btn { padding: 12px 18px; font-size: 12px; }
+  .rank-list { list-style: none; margin-top: 22px; display: grid; gap: 8px; max-width: 820px; counter-reset: none; }
+  .rank-list li { display: grid; grid-template-columns: 44px 44px 1fr auto auto; gap: 14px; align-items: center; background: var(--ink-2); border: 1px solid rgba(244,241,236,.1); padding: 12px 16px; transition: border-color .15s, background .15s; }
+  .rank-list li.dragging { border-color: var(--lime); background: var(--ink-3); box-shadow: 0 8px 28px rgba(0,0,0,.5); position: relative; z-index: 2; }
+  .grip { background: none; border: 0; width: 40px; height: 40px; display: grid; place-items: center; color: var(--lime); cursor: grab; touch-action: none; font-size: 22px; line-height: 1; }
+  .grip:active { cursor: grabbing; }
+  .rank-pos { font-family: var(--display); font-weight: 800; font-size: 26px; color: var(--lime); text-align: center; }
+  .rank-title { font-family: var(--display); font-weight: 600; font-size: 16px; line-height: 1.2; }
+  .rank-title small { display: block; font-family: var(--sans); font-weight: 400; font-size: 13px; color: var(--dirt); margin-top: 2px; }
+  .rank-badge { font-family: var(--mono); font-size: 10px; letter-spacing: .12em; text-transform: uppercase; border: 1px solid rgba(244,241,236,.25); color: var(--dirt); padding: 4px 8px; white-space: nowrap; }
+  .rank-list li:nth-child(-n+3) .rank-badge { border-color: var(--lime); color: var(--lime); }
+  .rank-btns { display: flex; gap: 4px; }
+  .rank-btns button { width: 34px; height: 34px; background: var(--ink); border: 1px solid rgba(244,241,236,.2); color: var(--bone); font-size: 14px; }
+  .rank-btns button:hover:not(:disabled) { border-color: var(--cyan); color: var(--cyan); }
+  .rank-btns button:disabled { opacity: .3; cursor: default; }
+
+  /* ---- Work with Shanaze (sell area) ---- */
+  .sell-h { font-family: var(--display); font-weight: 700; font-size: 26px; margin: 58px 0 20px; letter-spacing: -.01em; }
+  .benefit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .benefit { border: 1px solid rgba(244,241,236,.12); background: var(--ink-2); padding: 22px; }
+  .benefit .bn { font-family: var(--mono); font-size: 12px; letter-spacing: .2em; color: var(--cyan); }
+  .benefit h4 { font-family: var(--display); font-weight: 700; font-size: 19px; line-height: 1.15; margin: 8px 0 8px; }
+  .benefit p { font-size: 14.5px; line-height: 1.55; color: rgba(244,241,236,.74); }
+  .route-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; align-items: stretch; }
+  .route { border: 1px solid rgba(244,241,236,.14); background: var(--ink-2); padding: 24px 22px; display: flex; flex-direction: column; }
+  .route.featured { border-color: var(--lime); background: var(--ink-3); }
+  .rtag { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dirt); min-height: 30px; }
+  .route h4 { font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: -.01em; margin-top: 8px; }
+  .route .price { font-family: var(--display); font-weight: 800; font-size: 44px; line-height: 1; color: var(--lime); margin: 8px 0 14px; }
+  .route p { font-size: 14.5px; line-height: 1.55; color: rgba(244,241,236,.76); flex: 1; margin-bottom: 20px; }
+  .route .btn { padding: 13px 16px; font-size: 12px; justify-content: center; text-align: center; }
+  .enquire { margin-top: 64px; padding: 30px; border: 1px solid rgba(244,241,236,.14); background: var(--ink-2); max-width: 820px; }
+  .enquire .pick { margin: 14px 0 0; color: var(--lime); font-size: 15px; }
+  .enquiry-gate { margin-top: 22px; padding: 26px; background: var(--ink); border: 1px dashed rgba(244,241,236,.25); display: grid; gap: 14px; justify-items: start; }
+  .enquiry-gate p { font-size: 15px; color: rgba(244,241,236,.8); }
+  .enquiry-gate p.alt a { color: var(--cyan); }
+  .enquire iframe { margin-top: 22px; background: #fff; }
+
+  /* ---- Finish / store ---- */
+  .finish-box { margin-top: 34px; max-width: 760px; border: 1px solid rgba(244,241,236,.14); background: var(--ink-2); padding: 28px; }
+  .finish-box .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .finish-box label.lbl { display: block; font-family: var(--display); font-weight: 600; font-size: 15px; margin-bottom: 8px; }
+  .consent { display: flex; gap: 12px; align-items: flex-start; margin-top: 20px; font-size: 14.5px; line-height: 1.55; color: rgba(244,241,236,.85); }
+  .consent input { margin-top: 4px; width: 20px; height: 20px; accent-color: var(--lime); flex: none; }
+  .consent a { color: var(--cyan); }
+  .finish-box input[type=email] { width: 100%; background: var(--ink); color: var(--bone); border: 1px solid rgba(244,241,236,.18); padding: 12px 14px; font-family: var(--sans); font-size: 15px; border-radius: 0; }
+  .finish-box input[type=email]:focus { outline: none; border-color: var(--cyan); }
+  .finish-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 24px; }
+  .finish-actions .btn[disabled] { opacity: .55; cursor: wait; transform: none; box-shadow: none; }
+  .form-msg { margin-top: 16px; font-size: 14.5px; line-height: 1.5; min-height: 1.4em; }
+  .form-msg.err { color: #ff7a9c; }
+  .form-msg.ok { color: var(--lime); }
+  .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .print-head { display: none; }
+
+  /* ---- Reflect / forms ---- */
+  .form-grid { display: grid; gap: 22px; margin-top: 38px; max-width: 760px; }
+  .field label { display: block; font-family: var(--display); font-weight: 600; font-size: 16px; margin-bottom: 8px; }
+  .suggest { margin-top: 8px; font-size: 13.5px; color: var(--cyan); display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .suggest button { background: none; border: 1px solid var(--cyan); color: var(--cyan); padding: 4px 10px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+  .suggest button:hover { background: var(--cyan); color: var(--ink); }
+
+  /* ---- Barcode ---- */
+  .barcode-card { margin-top: 38px; background: var(--bone); color: var(--ink); padding: 30px; }
+  .barcode-card svg { display: block; width: 100%; height: auto; }
+  .colour-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 18px; }
+  .colour-row label { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--dirt-deep); }
+  .colour-row input[type=color] { width: 100%; max-width: 54px; height: 40px; padding: 0; border: 1px solid var(--dirt); background: none; cursor: pointer; }
+  .bar-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .bar-actions .btn-ghost { color: var(--ink); border-color: var(--ink); }
+  .bar-actions .btn-ghost:hover { color: var(--ink); border-color: var(--magenta); background: rgba(255,4,255,.08); }
+  .legend { margin-top: 14px; font-size: 13.5px; color: var(--dirt-deep); line-height: 1.5; }
+
+  /* ---- Declaration + close ---- */
+  .decl { margin-top: 38px; display: grid; gap: 14px; max-width: 760px; }
+  .decl .line { display: grid; grid-template-columns: 220px 1fr; gap: 16px; align-items: start; }
+  .decl .line span { font-family: var(--serif); font-style: italic; font-size: 24px; padding-top: 6px; color: var(--lime); }
+  .closing { text-align: center; padding: 110px 0 120px; background: var(--bone); color: var(--ink); }
+  .closing .big { font-family: var(--display); font-weight: 800; text-transform: uppercase; font-size: clamp(48px, 10vw, 130px); line-height: .95; letter-spacing: -.01em; }
+  .closing .big span:nth-child(1) { color: var(--cyan); text-shadow: 3px 3px 0 var(--ink); }
+  .closing .big span:nth-child(2) { color: var(--magenta); text-shadow: 3px 3px 0 var(--ink); }
+  .closing .big span:nth-child(3) { color: #8fb000; text-shadow: 3px 3px 0 var(--ink); }
+  .closing .big span { display: block; }
+  .closing p { font-family: var(--serif); font-size: 26px; margin-top: 28px; }
+  .closing .byline { margin-top: 14px; }
+  .closing .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 36px; }
+  .closing .btn-ghost { color: var(--ink); border-color: var(--ink); }
+  .closing .btn-ghost:hover { color: var(--ink); border-color: var(--magenta); }
+
+  footer { background: var(--ink); padding: 34px 0; }
+  .footer-bottom { display: flex; flex-wrap: wrap; gap: 14px; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; color: rgba(244,241,236,.6); }
+  .footer-bottom a { text-decoration: none; color: rgba(244,241,236,.85); }
+  .footer-bottom a:hover { color: var(--lime); }
+  .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: var(--lime); color: var(--ink); padding: 12px 18px; font-family: var(--mono); font-size: 12px; letter-spacing: .08em; opacity: 0; pointer-events: none; transition: .25s; z-index: 80; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 960px) {
+    .digit-grid { grid-template-columns: repeat(2, 1fr); }
+    .benefit-grid { grid-template-columns: repeat(2, 1fr); }
+    .route-grid { grid-template-columns: repeat(2, 1fr); }
+    .srow { grid-template-columns: 40px 1fr; }
+    .srow .rate, .srow .note { grid-column: 1 / -1; }
+    .message { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 620px) {
+    .wrap { padding: 0 20px; }
+    .digit-grid, .benefit-grid, .route-grid { grid-template-columns: 1fr; }
+    .enquire { padding: 20px; }
+    .progress-bar { display: none; }
+    .decl .line { grid-template-columns: 1fr; gap: 0; }
+    .colour-row { grid-template-columns: repeat(6, 1fr); }
+    .rank-list li { grid-template-columns: 40px 32px 1fr; gap: 10px; }
+    .rank-list .rank-badge, .rank-list .rank-btns { grid-column: 3; justify-self: start; }
+    .finish-box { padding: 20px; } .finish-box .row2 { grid-template-columns: 1fr; }
+    .hero { padding: 60px 0 50px; }
+    section.block { padding: 60px 0; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+
+  /* ---- Print: a clean copy of the person's own answers ---- */
+  @media print {
+    html, body { background: #fff; color: #000; }
+    .nav, .hero-meta, .btn, .bar-actions, .colour-row, .suggest, .note-hint, .toast, footer, .digit-grid, #meet, #finish, .privacy-note, .scale, .grip, .rank-btns, .no-print { display: none !important; }
+    .print-head { display: block; font-family: var(--mono); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 10px; }
+    .rank-list li { background: none; border: 1px solid #ccc; grid-template-columns: 36px 1fr auto; }
+    .rank-pos { color: #000; } .rank-badge { color: #000 !important; border-color: #888 !important; }
+    .hero { background: none; padding: 0 0 12px; }
+    .hero h1 { font-size: 42px; } .hero h1 .offset::before, .hero h1 .offset::after { display: none; }
+    section.block { padding: 18px 0; border-top: 1px solid #ccc; break-inside: avoid; }
+    h2 { font-size: 24px; } .sub, .srow .t, .field label { color: #000; }
+    .srow, .barcode-card { background: none; border: 1px solid #ccc; }
+    textarea, input[type=text], select { background: none; color: #000; border: 1px solid #bbb; }
+    .rate output { color: #000 !important; }
+    input[type=range] { display: none; }
+    .decl .line span, .step { color: #333; }
+    .closing { padding: 20px 0; background: none; } .closing .actions { display: none; }
+    .closing .big { font-size: 34px; } .closing .big span { color: #000 !important; text-shadow: none !important; display: inline; }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap">
+    <a href="index.html" aria-label="GATE8 home"><img src="assets/gate8-logo-inverse.png" alt="GATE8" /></a>
+    <div class="nav-right">
+      <div class="progress" aria-live="polite"><span id="progressText">0 / 12 scanned</span><div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div></div>
+      <a href="index.html">Home</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="print-head" id="printHead"></div>
+      <div class="eyebrow">Discover · Understand · Align · Live you</div>
+      <h1><span class="offset" data-text="Know your">Know your</span><br /><span class="offset" data-text="digits">digits</span><sup class="tm" aria-label="trademark">™</sup></h1>
+      <p class="lede">Imagine that every person carries a unique barcode: a picture of the qualities, values, experiences and possibilities that make you who you are. Do you know yours?</p>
+      <div class="hero-meta">
+        <a class="btn btn-lime" href="#meet">Start your journey →</a>
+        <span class="byline">A course by Shanaze Reade</span>
+      </div>
+      <p class="privacy-note">While you work, your answers stay on this device. At the end you can download your digits as a PDF. If you choose to download it, a copy is also stored securely on our system at GATE8, in case you would like to talk it through and work with us on it too.</p>
+    </div>
+  </section>
+
+  <!-- 1. MEET -->
+  <section class="block" id="meet">
+    <div class="wrap">
+      <div class="step">Start here</div>
+      <h2>Welcome to your journey</h2>
+      <p class="sub">Your 12 digits are areas of life you can explore. They are not labels, predictions, scientific measurements or a judgement of your worth. They are invitations to notice what is working and what deserves more care. There are no right or wrong answers, and you can come back as your life changes.</p>
+      <div class="message">
+        <div><strong>Know it</strong><span>Discover and understand yourself.</span></div>
+        <div><strong>Own it</strong><span>Celebrate strengths and recognise growth areas.</span></div>
+        <div><strong>Live it</strong><span>Choose one meaningful action and follow through.</span></div>
+      </div>
+      <div class="form-grid" style="margin-top:38px">
+        <div class="field"><label for="myName">My name</label><input type="text" id="myName" autocomplete="given-name" data-save="name" placeholder="Your first name" /></div>
+      </div>
+      <h3 style="font-family:var(--display);font-size:24px;margin-top:60px">The 12 digits of your life</h3>
+      <div class="digit-grid" id="digitGrid"></div>
+    </div>
+  </section>
+
+  <!-- 2. SCAN -->
+  <section class="block" id="scan">
+    <div class="wrap">
+      <div class="step">Self-assessment</div>
+      <h2>My personal digits scan</h2>
+      <p class="sub">Rate each area from 1 (needs attention) to 10 (thriving today), then add a short note if you like. This is a snapshot, not a judgement. Some digits may feel strong today and others may need attention. That is not failure. It is information.</p>
+      <div class="scan-list" id="scanList"></div>
+      <p class="note-hint">Your value is not a score. Your worth never depends on your rating, and you do not need to be perfect in every area.</p>
+    </div>
+  </section>
+
+  <!-- 2b. RANK -->
+  <section class="block" id="rank">
+    <div class="wrap">
+      <div class="step">Set your priorities</div>
+      <h2>Drag to set your priorities</h2>
+      <p class="sub">A traditional wheel gives every area equal weight. Life does not work like that. Put the digit that matters most to you right now at the top, and its bars will be thicker in your barcode. Drag the handle, or use the arrows.</p>
+      <div class="rank-tools no-print">
+        <button type="button" class="btn btn-ghost" id="rankLowest">Start from my lowest scores</button>
+        <button type="button" class="btn btn-ghost" id="rankReset">Reset to digit order</button>
+      </div>
+      <ol class="rank-list" id="rankList" aria-label="Your digits in priority order"></ol>
+    </div>
+  </section>
+
+  <!-- 3. REFLECT -->
+  <section class="block" id="reflect">
+    <div class="wrap">
+      <div class="step">Reflection worksheet</div>
+      <h2>Scan your life</h2>
+      <p class="sub">Take a moment to notice what comes up. You do not need to share anything private. Stop comparing barcodes: someone else has different gifts and different timing. Your task is to understand your own life and live it with intention.</p>
+      <div class="form-grid">
+        <div class="field"><label for="f-strong">My three strongest digits are:</label><textarea id="f-strong" data-save="strong" rows="2"></textarea><div class="suggest" id="sugStrong" hidden></div></div>
+        <div class="field"><label for="f-neglect">One digit I have been neglecting is:</label><textarea id="f-neglect" data-save="neglect" rows="2"></textarea><div class="suggest" id="sugNeglect" hidden></div></div>
+        <div class="field"><label for="f-why">Why does this area deserve more attention?</label><textarea id="f-why" data-save="why" rows="3"></textarea></div>
+        <div class="field"><label for="f-qual">Three qualities that make me unique:</label><textarea id="f-qual" data-save="qualities" rows="3"></textarea></div>
+        <div class="field"><label for="f-talent">A strength or talent I want to use more:</label><textarea id="f-talent" data-save="talent" rows="3"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. BARCODE -->
+  <section class="block" id="barcode">
+    <div class="wrap">
+      <div class="step">Creative activity</div>
+      <h2>Create your own barcode</h2>
+      <p class="sub">Every group of bars is one of your 12 digits. The more bars, the higher you scored that digit. The thicker the bars, the higher you ranked it as a priority. Colours start from how each digit feels today, and you can change any of them to express how that part of your life feels. This is personal reflection artwork, not a machine-readable barcode.</p>
+      <div class="barcode-card">
+        <svg id="barcodeSvg" viewBox="0 0 1000 270" role="img" aria-labelledby="bcTitle"><title id="bcTitle">Your personal barcode of 12 digit groups</title></svg>
+        <div class="colour-row" id="colourRow"></div>
+        <div class="bar-actions">
+          <button type="button" class="btn btn-ghost" id="resetColours">Reset colours</button>
+          <button type="button" class="btn btn-solid" id="dlBarcode">Download my barcode (PNG)</button>
+        </div>
+        <p class="legend">Read each group left to right as digits 01 to 12. More bars = higher score. Thicker bars = higher priority (P1 is your top priority). A single faded bar is a digit you have not scanned yet.</p>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label for="f-colours">What do your colours tell you?</label><textarea id="f-colours" data-save="coloursTell" rows="3"></textarea></div>
+        <div class="field"><label for="f-repr">My barcode represents…</label><textarea id="f-repr" data-save="barcodeRep" rows="3"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CHALLENGE -->
+  <section class="block" id="challenge">
+    <div class="wrap">
+      <div class="step">Action plan</div>
+      <h2>My 7-day digit challenge</h2>
+      <p class="sub">You cannot transform every area overnight. Choose one digit and one achievable action for the next seven days. It might be a walk, a conversation, a moment of reflection, a budget review or an hour spent learning.</p>
+      <div class="form-grid">
+        <div class="field"><label for="c-digit">The digit I am choosing to strengthen:</label><select id="c-digit" data-save="cDigit"></select><div class="suggest" id="sugChallenge" hidden></div></div>
+        <div class="field"><label for="c-why">Why this matters to me:</label><textarea id="c-why" data-save="cWhy" rows="2"></textarea></div>
+        <div class="field"><label for="c-action">One small, realistic action I will take:</label><textarea id="c-action" data-save="cAction" rows="2"></textarea></div>
+        <div class="field"><label for="c-when">When and where I will do it:</label><textarea id="c-when" data-save="cWhen" rows="2"></textarea></div>
+        <div class="field"><label for="c-who">Who or what can support me:</label><textarea id="c-who" data-save="cWho" rows="2"></textarea></div>
+        <div class="field"><label for="c-prog">How I will know I have made progress:</label><textarea id="c-prog" data-save="cProgress" rows="2"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. DECLARATION -->
+  <section class="block" id="declaration">
+    <div class="wrap">
+      <div class="step">Know it. Own it. Live it.</div>
+      <h2>My declaration</h2>
+      <p class="sub">Complete this declaration in your own words. Keep it somewhere visible and return to it whenever you need a reminder of what matters.</p>
+      <div class="decl">
+        <div class="line"><span>I am more than…</span><textarea data-save="d1" rows="2" aria-label="I am more than"></textarea></div>
+        <div class="line"><span>My unique gifts include…</span><textarea data-save="d2" rows="2" aria-label="My unique gifts include"></textarea></div>
+        <div class="line"><span>I am growing in…</span><textarea data-save="d3" rows="2" aria-label="I am growing in"></textarea></div>
+        <div class="line"><span>This week I will…</span><textarea data-save="d4" rows="2" aria-label="This week I will"></textarea></div>
+        <div class="line"><span>I want my life to reflect…</span><textarea data-save="d5" rows="2" aria-label="I want my life to reflect"></textarea></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FINISH -->
+  <section class="block" id="finish">
+    <div class="wrap">
+      <div class="step">Finish</div>
+      <h2>Download my digits</h2>
+      <p class="sub">Your digits are ready. Download your PDF to keep. If you choose to download it, a copy is also stored securely on our system at GATE8, in case you would like to talk it through and work with us on it too.</p>
+      <form class="finish-box" id="finishForm" novalidate>
+        <div class="row2">
+          <div><label class="lbl" for="fName">Your name</label><input type="text" id="fName" data-save="name" autocomplete="name" /></div>
+          <div><label class="lbl" for="fEmail">Your email</label><input type="email" id="fEmail" autocomplete="email" inputmode="email" /></div>
+        </div>
+        <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" id="fWebsite" tabindex="-1" autocomplete="off" /></label></div>
+        <label class="consent"><input type="checkbox" id="fConsent" />
+          <span>I understand that when I download my PDF, a copy of my answers is also stored securely on GATE8's system so that GATE8 can talk it through and work with me on it. My answers may include personal details about my health, faith, money and relationships, and I am happy for GATE8 to hold them. I can ask for my copy to be deleted at any time by emailing <a href="mailto:james@wearegate8.com">james@wearegate8.com</a>. See the <a href="privacy.html#know-your-digits" target="_blank" rel="noopener">Privacy Policy</a>.</span>
+        </label>
+        <div class="finish-actions">
+          <button type="submit" class="btn btn-solid" id="downloadBtn">Download my PDF</button>
+          <span class="byline" style="color:var(--dirt)">Your browser will open its print window. Choose “Save as PDF”.</span>
+        </div>
+        <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <!-- 8. WORK WITH SHANAZE -->
+  <section class="block no-print" id="work">
+    <div class="wrap">
+      <div class="step">Work with Shanaze</div>
+      <h2>Win from anywhere.<br />With Shanaze Reade.</h2>
+      <p class="sub">Know Your Digits™ shows you where you are. Mentoring is how you move. Shanaze's value is not simply that she is a former elite athlete. It is the mix of elite performance, recovery, reinvention and lived experience she brings to every conversation.</p>
+
+      <h3 class="sell-h">What you get from working with her</h3>
+      <div class="benefit-grid">
+        <div class="benefit"><div class="bn">01</div><h4>Elite performance</h4><p>11 world championship titles and two Olympic Games. She knows what it takes to perform when it matters.</p></div>
+        <div class="benefit"><div class="bn">02</div><h4>Recovery and identity</h4><p>Addiction recovery and rebuilding identity. She understands starting again when the old version of you no longer fits.</p></div>
+        <div class="benefit"><div class="bn">03</div><h4>A different kind of mind</h4><p>ADHD and dyslexia. She knows what it is to learn, think and work differently.</p></div>
+        <div class="benefit"><div class="bn">04</div><h4>Pressure, expectation and failure</h4><p>Real experience of managing pressure, carrying expectation and dealing with failure.</p></div>
+        <div class="benefit"><div class="bn">05</div><h4>Reinvention</h4><p>She has reinvented herself through boxing and entrepreneurship, and can help you plan your next chapter.</p></div>
+        <div class="benefit"><div class="bn">06</div><h4>Young people</h4><p>Experience connecting with vulnerable and disengaged young people.</p></div>
+      </div>
+
+      <h3 class="sell-h">Four routes to working with Shanaze</h3>
+      <div class="route-grid">
+        <article class="route">
+          <div class="rtag">Individual mentoring</div>
+          <h4>RESET</h4>
+          <div class="price">£195</div>
+          <p>A standalone 60-minute session focused on a personal challenge, mindset, direction or performance.</p>
+          <a class="btn btn-ghost" href="#enquire" data-package="RESET (£195)">Enquire about RESET</a>
+        </article>
+        <article class="route">
+          <div class="rtag">Six-session programme</div>
+          <h4>REBUILD</h4>
+          <div class="price">£995</div>
+          <p>Six one-to-one sessions, personal goal setting, accountability and an action plan.</p>
+          <a class="btn btn-ghost" href="#enquire" data-package="REBUILD (£995)">Enquire about REBUILD</a>
+        </article>
+        <article class="route featured">
+          <div class="rtag">12-week programme</div>
+          <h4>BREAKTHROUGH</h4>
+          <div class="price">£1,995</div>
+          <p>Twelve sessions, structured personal development and agreed between-session support.</p>
+          <a class="btn btn-solid" href="#enquire" data-package="BREAKTHROUGH (£1,995)">Enquire about BREAKTHROUGH</a>
+        </article>
+        <article class="route">
+          <div class="rtag">Corporate-funded mentoring</div>
+          <h4>PERFORM</h4>
+          <div class="price">£3,500</div>
+          <p>A six-month programme of 12 sessions for senior professionals, emerging leaders or employees facing personal and professional challenges.</p>
+          <a class="btn btn-ghost" href="#enquire" data-package="PERFORM (£3,500)">Enquire about PERFORM</a>
+        </article>
+      </div>
+
+      <div class="enquire" id="enquire">
+        <h3 class="sell-h" style="margin-top:0">Make an enquiry</h3>
+        <p class="sub" style="font-size:16px">Tell us which route you are interested in and we will be in touch. If you have downloaded your digits, we will already have them to talk through with you.</p>
+        <p class="pick" id="enquiryPick" hidden>You picked <strong id="enquiryPackage"></strong>. Mention it in your enquiry below.</p>
+        <div class="enquiry-gate" id="enquiryGate">
+          <p>This enquiry form is provided by HubDub and uses cookies to work.</p>
+          <button type="button" class="btn btn-solid" id="loadEnquiryForm">Accept cookies and load the form</button>
+          <p class="alt">Or just <a href="mailto:james@wearegate8.com?subject=Mentoring%20with%20Shanaze%20Reade">email us</a> directly.</p>
+        </div>
+        <iframe hidden
+          data-src="https://link.hubdub.io/widget/form/TNzJ0sIbEPKUYH9cyerb"
+          style="width:100%;height:470px;border:none;border-radius:8px"
+          id="inline-TNzJ0sIbEPKUYH9cyerb"
+          data-layout="{'id':'INLINE'}"
+          data-trigger-type="alwaysShow"
+          data-trigger-value=""
+          data-activation-type="alwaysActivated"
+          data-activation-value=""
+          data-deactivation-type="neverDeactivate"
+          data-deactivation-value=""
+          data-form-name="KYD Mentoring Enquiry"
+          data-height="470"
+          data-layout-iframe-id="inline-TNzJ0sIbEPKUYH9cyerb"
+          data-form-id="TNzJ0sIbEPKUYH9cyerb"
+          data-cookie-consent="true"
+          data-cookie-consent-provider="auto"
+          title="KYD Mentoring Enquiry"></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- CLOSE -->
+  <section class="closing">
+    <div class="wrap">
+      <div class="big"><span>Know it.</span><span>Own it.</span><span>Live it.</span></div>
+      <p>Your story matters. Your next step matters.</p>
+      <div class="byline">Know Your Digits™ · Created and presented by Shanaze Reade</div>
+      <div class="actions">
+        <button type="button" class="btn btn-ghost" id="clearBtn">Clear my answers from this device</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="footer-bottom">
+      <span>© 2026 GATE8 LTD · UK</span>
+      <span>KNOW IT. OWN IT. LIVE IT.</span>
+      <span><a href="index.html">Home</a> · <a href="privacy.html">Privacy Policy</a> · <a href="cookies.html">Cookie Policy</a></span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var DIGITS = [
+    { n: '01', t: 'Physical Wellbeing', d: 'Movement, exercise, nourishment, sleep and rest.', q: 'What is one kind way I can care for my body?' },
+    { n: '02', t: 'Purpose & Calling', d: 'The values and activities that give your life meaning.', q: 'When do I feel most purposeful?' },
+    { n: '03', t: 'Spirituality & Faith', d: 'Faith, prayer, reflection, spiritual practice or deeper values.', q: 'What grounds me when life feels uncertain?' },
+    { n: '04', t: 'Identity & Self-Worth', d: 'Understanding who you are beyond roles and approval.', q: 'What do I value about myself?' },
+    { n: '05', t: 'Mental & Emotional Wellbeing', d: 'Emotional awareness, coping skills, healing and support.', q: 'What helps me feel emotionally supported?' },
+    { n: '06', t: 'Relationships & Connection', d: 'Friendship, family, community, love and boundaries.', q: 'Which connections help me flourish?' },
+    { n: '07', t: 'Gifts & Talents', d: 'Recognising abilities, strengths and creativity.', q: 'Which strength am I ready to use more?' },
+    { n: '08', t: 'Growth & Education', d: 'Curiosity, learning and willingness to change.', q: 'What would I like to learn next?' },
+    { n: '09', t: 'Financial Wellbeing', d: 'Money habits, planning, confidence and stability.', q: 'What small money habit could help me?' },
+    { n: '10', t: 'Character & Integrity', d: 'Values, honesty, accountability and daily choices.', q: 'Where can my actions better match my values?' },
+    { n: '11', t: 'Service & Impact', d: 'Supporting others and contributing to your community.', q: 'What positive difference can I make?' },
+    { n: '12', t: 'Legacy & Vision', d: 'Your hopes for the future and what you want to pass on.', q: 'What do I want to build or leave behind?' }
+  ];
+
+  var KEY = 'gate8_know_your_digits_v1';
+  var state = load();
+  state.ratings = state.ratings || new Array(12).fill(null);
+  state.notes = state.notes || new Array(12).fill('');
+  state.colours = state.colours || new Array(12).fill(null);
+  // Priority order: array of digit indexes, most important first.
+  if (!Array.isArray(state.order) || state.order.length !== 12 || state.order.slice().sort(function (a, b) { return a - b; }).join() !== '0,1,2,3,4,5,6,7,8,9,10,11') {
+    state.order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  }
+
+  function load() {
+    try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; }
+  }
+  var saveTimer;
+  function save() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(function () {
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* private mode: still works in-session */ }
+    }, 200);
+  }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function $(id) { return document.getElementById(id); }
+  function toast(msg) { var t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+  /* ---- Meet cards ---- */
+  $('digitGrid').innerHTML = DIGITS.map(function (d) {
+    return '<article class="dcard"><div class="dnum">' + d.n + '</div><h3>' + esc(d.t) + '</h3><p>' + esc(d.d) + '</p><div class="q">' + esc(d.q) + '</div></article>';
+  }).join('');
+
+  /* ---- Scan rows ---- */
+  $('scanList').innerHTML = DIGITS.map(function (d, i) {
+    return '<div class="srow">' +
+      '<div class="n">' + d.n + '</div>' +
+      '<div class="t">' + esc(d.t) + '</div>' +
+      '<div class="rate" id="rate' + i + '"><div style="flex:1"><label class="sr" for="r' + i + '">Rate ' + esc(d.t) + ' from 1 to 10</label>' +
+        '<input type="range" min="1" max="10" step="1" value="5" id="r' + i + '" data-i="' + i + '" />' +
+        '<div class="scale" aria-hidden="true"><span>1 needs attention</span><span>10 thriving</span></div></div>' +
+        '<output id="o' + i + '" for="r' + i + '">–</output></div>' +
+      '<div class="note"><label class="sr" for="n' + i + '">Note on ' + esc(d.t) + '</label><textarea id="n' + i + '" data-i="' + i + '" rows="2" placeholder="A short note (optional)"></textarea></div>' +
+    '</div>';
+  }).join('');
+
+  function paintRating(i) {
+    var v = state.ratings[i], box = $('rate' + i);
+    $('r' + i).value = v == null ? 5 : v;
+    $('o' + i).textContent = v == null ? '–' : v;
+    box.classList.toggle('set', v != null);
+  }
+  DIGITS.forEach(function (_, i) { paintRating(i); $('n' + i).value = state.notes[i] || ''; });
+
+  $('scanList').addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-i');
+    if (i == null) return;
+    i = +i;
+    if (e.target.type === 'range') { state.ratings[i] = +e.target.value; paintRating(i); refresh(); }
+    else { state.notes[i] = e.target.value; }
+    save();
+  });
+
+  /* ---- Text fields ---- */
+  var fields = document.querySelectorAll('[data-save]');
+  Array.prototype.forEach.call(fields, function (el) {
+    var k = el.getAttribute('data-save');
+    if (state[k] != null && el.tagName !== 'SELECT') el.value = state[k];
+    function onChange() {
+      state[k] = el.value; save();
+      // Keep any other field using the same key (e.g. name) in step.
+      Array.prototype.forEach.call(fields, function (o) { if (o !== el && o.getAttribute('data-save') === k) o.value = el.value; });
+    }
+    el.addEventListener('input', onChange);
+    el.addEventListener('change', onChange);
+  });
+
+  /* ---- Challenge select ---- */
+  var sel = $('c-digit');
+  sel.innerHTML = '<option value="">Choose one digit…</option>' + DIGITS.map(function (d) { return '<option value="' + d.n + '">' + d.n + ' · ' + esc(d.t) + '</option>'; }).join('');
+  if (state.cDigit) sel.value = state.cDigit;
+
+  /* ---- Barcode ---- */
+  function lerp(a, b, t) { return Math.round(a + (b - a) * t); }
+  function hex(r, g, b) { return '#' + [r, g, b].map(function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }
+  function rampColour(v) {
+    if (v == null) return '#8E8A82';
+    var stops = [[255, 4, 255], [22, 212, 198], [210, 255, 0]]; // magenta -> cyan -> lime
+    var t = (v - 1) / 9, seg = t < .5 ? 0 : 1, lt = t < .5 ? t * 2 : (t - .5) * 2;
+    var a = stops[seg], b = stops[seg + 1];
+    return hex(lerp(a[0], b[0], lt), lerp(a[1], b[1], lt), lerp(a[2], b[2], lt));
+  }
+  function stripeColour(i) { return state.colours[i] || rampColour(state.ratings[i]); }
+
+  // Barcode: each digit is a group of bars. Bar COUNT = score (1-10). Bar THICKNESS = priority rank (P1 thickest).
+  function drawBarcode() {
+    var svg = $('barcodeSvg');
+    var out = '<title id="bcTitle">Your personal barcode of 12 digit groups. More bars mean a higher score. Thicker bars mean a higher priority.</title><rect width="1000" height="270" fill="#F4F1EC"/>';
+    var slot = 940 / 12, x0 = 30, gap = 1.4;
+    DIGITS.forEach(function (d, i) {
+      var v = state.ratings[i], rank = state.order.indexOf(i);        // rank 0 = top priority
+      var thick = 5.6 - rank * (3.6 / 11);                            // 5.6 down to 2.0
+      var count = v == null ? 1 : v;
+      var groupW = count * thick + (count - 1) * gap;
+      var gx = x0 + i * slot + (slot - groupW) / 2;
+      for (var b = 0; b < count; b++) {
+        out += '<rect x="' + (gx + b * (thick + gap)).toFixed(2) + '" y="22" width="' + thick.toFixed(2) + '" height="184" fill="' + stripeColour(i) + '"' + (v == null ? ' opacity=".35"' : '') + '/>';
+      }
+      var cx = x0 + i * slot + slot / 2;
+      out += '<text x="' + cx.toFixed(1) + '" y="232" text-anchor="middle" font-family="monospace" font-size="15" font-weight="700" fill="#0A0A0A">' + d.n + '</text>';
+      out += '<text x="' + cx.toFixed(1) + '" y="252" text-anchor="middle" font-family="monospace" font-size="12" fill="#4A4640">P' + (rank + 1) + '</text>';
+    });
+    svg.innerHTML = out;
+  }
+  $('colourRow').innerHTML = DIGITS.map(function (d, i) {
+    return '<label>' + d.n + '<input type="color" data-ci="' + i + '" aria-label="Colour for ' + esc(d.t) + '" /></label>';
+  }).join('');
+  function paintColourInputs() { DIGITS.forEach(function (_, i) { document.querySelector('[data-ci="' + i + '"]').value = stripeColour(i); }); }
+  $('colourRow').addEventListener('input', function (e) {
+    var i = e.target.getAttribute('data-ci'); if (i == null) return;
+    state.colours[+i] = e.target.value; drawBarcode(); save();
+  });
+  $('resetColours').addEventListener('click', function () { state.colours = new Array(12).fill(null); paintColourInputs(); drawBarcode(); save(); toast('Colours reset'); });
+
+  $('dlBarcode').addEventListener('click', function () {
+    var svg = $('barcodeSvg').cloneNode(true);
+    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', 2000); svg.setAttribute('height', 540);
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement('canvas'); c.width = 2000; c.height = 540;
+      c.getContext('2d').drawImage(img, 0, 0);
+      c.toBlob(function (b) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-gate8-barcode.png';
+        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+        toast('Barcode downloaded');
+      }, 'image/png');
+    };
+    img.onerror = function () { toast('Could not create the image. Try Save as PDF instead.'); };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  });
+
+  /* ---- Suggestions from the scan ---- */
+  function ranked() {
+    return DIGITS.map(function (d, i) { return { i: i, v: state.ratings[i] }; }).filter(function (x) { return x.v != null; });
+  }
+  function suggest() {
+    var r = ranked(), s1 = $('sugStrong'), s2 = $('sugNeglect'), s3 = $('sugChallenge');
+    [s1, s2, s3].forEach(function (s) { s.hidden = true; });
+    if (r.length < 3) return;
+    var hi = r.slice().sort(function (a, b) { return b.v - a.v || a.i - b.i; }).slice(0, 3).map(function (x) { return DIGITS[x.i].t; });
+    var lo = r.slice().sort(function (a, b) { return a.v - b.v || a.i - b.i; })[0];
+    s1.hidden = false; s1.innerHTML = 'Your scan suggests: ' + esc(hi.join(', ')) + ' <button type="button" data-fill="f-strong" data-text="' + esc(hi.join(', ')) + '">Use this</button>';
+    s2.hidden = false; s2.innerHTML = 'Your scan suggests: ' + esc(DIGITS[lo.i].t) + ' <button type="button" data-fill="f-neglect" data-text="' + esc(DIGITS[lo.i].t) + '">Use this</button>';
+    var top = DIGITS[state.order[0]];
+    s3.hidden = false;
+    s3.innerHTML = (state.ranked ? 'Your top priority: ' + esc(top.n + ' · ' + top.t) + ' <button type="button" data-pick="' + top.n + '">Choose this</button> ' : '') +
+      'Lowest on your scan: ' + esc(DIGITS[lo.i].n + ' · ' + DIGITS[lo.i].t) + ' <button type="button" data-pick="' + DIGITS[lo.i].n + '">Choose this</button>';
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.fill) { var el = $(b.dataset.fill); el.value = b.dataset.text; el.dispatchEvent(new Event('input')); }
+    if (b.dataset.pick) { sel.value = b.dataset.pick; sel.dispatchEvent(new Event('change')); }
+  });
+
+  /* ---- Rank (drag, or use the arrows / keyboard) ---- */
+  var rankList = $('rankList'), dragEl = null;
+  function renderRank(focus) {
+    rankList.innerHTML = state.order.map(function (i, pos) {
+      var d = DIGITS[i], v = state.ratings[i];
+      return '<li data-i="' + i + '">' +
+        '<button type="button" class="grip" aria-label="Reorder ' + esc(d.t) + ': drag, or press the up and down arrow keys">&#9776;</button>' +
+        '<div class="rank-pos">' + (pos + 1) + '</div>' +
+        '<div class="rank-title">' + esc(d.t) + '<small>Digit ' + d.n + ' · ' + (v == null ? 'not scanned yet' : 'scored ' + v + '/10') + '</small></div>' +
+        '<span class="rank-badge">' + (pos === 0 ? 'Top priority' : 'Priority ' + (pos + 1)) + '</span>' +
+        '<div class="rank-btns"><button type="button" data-move="-1" aria-label="Move ' + esc(d.t) + ' up"' + (pos === 0 ? ' disabled' : '') + '>&#9650;</button>' +
+        '<button type="button" data-move="1" aria-label="Move ' + esc(d.t) + ' down"' + (pos === 11 ? ' disabled' : '') + '>&#9660;</button></div></li>';
+    }).join('');
+    if (focus) {
+      var li = rankList.querySelector('li[data-i="' + focus.i + '"]');
+      var el = li && (focus.grip ? li.querySelector('.grip') : (li.querySelector('[data-move="' + focus.dir + '"]:not(:disabled)') || li.querySelector('[data-move]:not(:disabled)')));
+      if (el) el.focus();
+    }
+  }
+  function orderChanged(focus) { state.ranked = true; save(); renderRank(focus); drawBarcode(); suggest(); }
+  function moveItem(i, delta, focus) {
+    var p = state.order.indexOf(i), q = p + delta;
+    if (q < 0 || q > 11) return;
+    state.order.splice(p, 1); state.order.splice(q, 0, i);
+    orderChanged(focus);
+  }
+  rankList.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-move]'); if (!b) return;
+    var i = +b.closest('li').getAttribute('data-i'), dir = +b.getAttribute('data-move');
+    moveItem(i, dir, { i: i, dir: dir });
+  });
+  rankList.addEventListener('keydown', function (e) {
+    var g = e.target.closest && e.target.closest('.grip'); if (!g) return;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    e.preventDefault();
+    var i = +g.closest('li').getAttribute('data-i');
+    moveItem(i, e.key === 'ArrowUp' ? -1 : 1, { i: i, grip: true });
+  });
+  rankList.addEventListener('pointerdown', function (e) {
+    var g = e.target.closest('.grip'); if (!g) return;
+    e.preventDefault();
+    dragEl = g.closest('li'); dragEl.classList.add('dragging');
+    rankList.setPointerCapture(e.pointerId);   // capture on the list: the row itself gets moved in the DOM
+  });
+  rankList.addEventListener('pointermove', function (e) {
+    if (!dragEl) return;
+    var over = document.elementFromPoint(e.clientX, e.clientY);
+    var li = over && over.closest ? over.closest('#rankList > li') : null;
+    if (li && li !== dragEl) {
+      var r = li.getBoundingClientRect();
+      rankList.insertBefore(dragEl, e.clientY > r.top + r.height / 2 ? li.nextSibling : li);
+    }
+  });
+  function endDrag() {
+    if (!dragEl) return;
+    state.order = Array.prototype.map.call(rankList.children, function (li) { return +li.getAttribute('data-i'); });
+    dragEl = null;
+    orderChanged();
+  }
+  rankList.addEventListener('pointerup', endDrag);
+  rankList.addEventListener('pointercancel', endDrag);
+  $('rankLowest').addEventListener('click', function () {
+    state.order = DIGITS.map(function (_, i) { return i; }).sort(function (a, b) {
+      var va = state.ratings[a] == null ? 11 : state.ratings[a], vb = state.ratings[b] == null ? 11 : state.ratings[b];
+      return va - vb || a - b;
+    });
+    orderChanged(); toast('Ordered from your lowest scores. Drag to adjust.');
+  });
+  $('rankReset').addEventListener('click', function () { state.order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; state.ranked = false; save(); renderRank(); drawBarcode(); suggest(); toast('Back to digit order'); });
+
+  function refresh() {
+    var n = ranked().length;
+    $('progressText').textContent = n + ' / 12 scanned';
+    $('progressFill').style.width = (n / 12 * 100) + '%';
+    renderRank(); drawBarcode(); paintColourInputs(); suggest();
+  }
+
+  /* ---- Download my PDF (and store a copy with GATE8) ---- */
+  var SUBMIT_URL = '/know-your-digits-mentoring/submit';
+  var FIELD_KEYS = ['strong', 'neglect', 'why', 'qualities', 'talent', 'coloursTell', 'barcodeRep', 'cDigit', 'cWhy', 'cAction', 'cWhen', 'cWho', 'cProgress', 'd1', 'd2', 'd3', 'd4', 'd5'];
+  function setMsg(t, cls) { var m = $('formMsg'); m.textContent = t; m.className = 'form-msg' + (cls ? ' ' + cls : ''); }
+  $('finishForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var name = $('fName').value.trim(), email = $('fEmail').value.trim(), btn = $('downloadBtn');
+    var left = 12 - ranked().length;
+    if (left > 0) { setMsg('Please scan all 12 digits first (' + left + ' to go).', 'err'); $('scan').scrollIntoView(); return; }
+    if (!name) { setMsg('Please add your name.', 'err'); $('fName').focus(); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setMsg('Please enter a valid email address.', 'err'); $('fEmail').focus(); return; }
+    if (!$('fConsent').checked) { setMsg('Please tick the box to confirm you are happy for GATE8 to store a copy.', 'err'); $('fConsent').focus(); return; }
+
+    var fieldsOut = {};
+    FIELD_KEYS.forEach(function (k) { fieldsOut[k] = state[k] || ''; });
+    var payload = { name: name, email: email, consent: true, website: $('fWebsite').value,
+      ratings: state.ratings, notes: state.notes, order: state.order, fields: fieldsOut };
+
+    btn.disabled = true; btn.textContent = 'Saving…'; setMsg('Saving a secure copy…');
+    fetch(SUBMIT_URL, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok) { var se = new Error(res.j && res.j.error ? res.j.error : ''); se.fromServer = true; throw se; }
+        setMsg('Done. A copy is stored securely with GATE8. Your PDF is opening now.', 'ok');
+        $('printHead').textContent = 'Know Your Digits™ · ' + name + ' · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+        setTimeout(function () { window.print(); }, 300);
+      })
+      .catch(function (err) {
+        // Only show messages we wrote on the server. Network or browser errors get the friendly default.
+        setMsg((err && err.fromServer && err.message) || 'We could not store a copy just now, so we have not opened your PDF. Please try again in a moment, or email james@wearegate8.com.', 'err');
+      })
+      .then(function () { btn.disabled = false; btn.textContent = 'Download my PDF'; });
+  });
+
+  /* ---- Work with Shanaze: load the enquiry form only after the visitor agrees to cookies ---- */
+  var loadFormBtn = $('loadEnquiryForm');
+  if (loadFormBtn) loadFormBtn.addEventListener('click', function () {
+    var f = $('inline-TNzJ0sIbEPKUYH9cyerb');
+    f.src = f.getAttribute('data-src');
+    var s = document.createElement('script'); s.src = 'https://link.hubdub.io/js/form_embed.js'; document.body.appendChild(s);
+    $('enquiryGate').hidden = true; f.hidden = false;
+  });
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest('[data-package]'); if (!a) return;
+    $('enquiryPackage').textContent = a.getAttribute('data-package');
+    $('enquiryPick').hidden = false;
+  });
+
+  /* ---- Clear ---- */
+  $('clearBtn').addEventListener('click', function () {
+    if (!confirm('This clears everything you have written on this device. Continue?')) return;
+    try { localStorage.removeItem(KEY); } catch (e) {}
+    location.reload();
+  });
+
+  refresh();
+})();
+</script>
+</body>
+</html>
