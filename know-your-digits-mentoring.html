@@ -453,28 +453,28 @@
           <h4>RESET</h4>
           <div class="price">£195</div>
           <p>A standalone 60-minute session focused on a personal challenge, mindset, direction or performance.</p>
-          <a class="btn btn-ghost" href="#enquire" data-package="RESET (£195)">Enquire about RESET</a>
+          <a class="btn btn-ghost" href="#enquire" data-package="RESET (£195)" data-route="RESET">Enquire about RESET</a>
         </article>
         <article class="route">
           <div class="rtag">Six-session programme</div>
           <h4>REBUILD</h4>
           <div class="price">£995</div>
           <p>Six one-to-one sessions, personal goal setting, accountability and an action plan.</p>
-          <a class="btn btn-ghost" href="#enquire" data-package="REBUILD (£995)">Enquire about REBUILD</a>
+          <a class="btn btn-ghost" href="#enquire" data-package="REBUILD (£995)" data-route="REBUILD">Enquire about REBUILD</a>
         </article>
         <article class="route featured">
           <div class="rtag">12-week programme</div>
           <h4>BREAKTHROUGH</h4>
           <div class="price">£1,995</div>
           <p>Twelve sessions, structured personal development and agreed between-session support.</p>
-          <a class="btn btn-solid" href="#enquire" data-package="BREAKTHROUGH (£1,995)">Enquire about BREAKTHROUGH</a>
+          <a class="btn btn-solid" href="#enquire" data-package="BREAKTHROUGH (£1,995)" data-route="BREAKTHROUGH">Enquire about BREAKTHROUGH</a>
         </article>
         <article class="route">
           <div class="rtag">Corporate-funded mentoring</div>
           <h4>PERFORM</h4>
           <div class="price">£3,500</div>
           <p>A six-month programme of 12 sessions for senior professionals, emerging leaders or employees facing personal and professional challenges.</p>
-          <a class="btn btn-ghost" href="#enquire" data-package="PERFORM (£3,500)">Enquire about PERFORM</a>
+          <a class="btn btn-ghost" href="#enquire" data-package="PERFORM (£3,500)" data-route="PERFORM">Enquire about PERFORM</a>
         </article>
       </div>
 
@@ -891,10 +891,18 @@
   }
 
   /* ---- Work with Shanaze: load the enquiry form only after the visitor agrees to cookies ---- */
+  // The route someone clicked is passed into the GHL form as a URL parameter, which GHL uses to
+  // pre-fill a field whose "Query Key" is "route" (a dropdown with RESET, REBUILD, BREAKTHROUGH, PERFORM).
+  // Only the route name is sent, nothing personal.
+  var ENQ_ROUTE_KEY = 'route', enqRoute = '';
+  function enquirySrc() {
+    var f = $('inline-TNzJ0sIbEPKUYH9cyerb'), base = f.getAttribute('data-src');
+    return enqRoute ? base + (base.indexOf('?') < 0 ? '?' : '&') + ENQ_ROUTE_KEY + '=' + encodeURIComponent(enqRoute) : base;
+  }
   var loadFormBtn = $('loadEnquiryForm');
   if (loadFormBtn) loadFormBtn.addEventListener('click', function () {
     var f = $('inline-TNzJ0sIbEPKUYH9cyerb');
-    f.src = f.getAttribute('data-src');
+    f.src = enquirySrc();
     var s = document.createElement('script'); s.src = 'https://link.hubdub.io/js/form_embed.js'; document.body.appendChild(s);
     $('enquiryGate').hidden = true; f.hidden = false;
   });
@@ -902,6 +910,9 @@
     var a = e.target.closest('[data-package]'); if (!a) return;
     $('enquiryPackage').textContent = a.getAttribute('data-package');
     $('enquiryPick').hidden = false;
+    enqRoute = a.getAttribute('data-route') || '';
+    var f = $('inline-TNzJ0sIbEPKUYH9cyerb');
+    if (!f.hidden && enqRoute) f.src = enquirySrc();   // form already open: reload it with the new route selected
   });
 
   /* ---- Clear ---- */
