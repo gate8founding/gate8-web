@@ -28,11 +28,10 @@ const KYD_FIELD_KEY = 'kyd_mentoring';   // GHL file-upload custom field that ho
 const MAX_PDF_BYTES = 4 * 1024 * 1024;
 const MAX_BODY_BYTES = MAX_PDF_BYTES + 200 * 1024;
 
-const DIGITS = [
-  '01 Physical Wellbeing', '02 Purpose & Calling', '03 Spirituality & Faith', '04 Identity & Self-Worth',
-  '05 Mental & Emotional Wellbeing', '06 Relationships & Connection', '07 Gifts & Talents', '08 Growth & Education',
-  '09 Financial Wellbeing', '10 Character & Integrity', '11 Service & Impact', '12 Legacy & Vision',
-];
+// Must match the DIGITS list in know-your-digits-mentoring.html (same order).
+const DIGITS = ['01 Physical', '02 Mental', '03 Emotional', '04 Spiritual', '05 Social', '06 Financial', '07 Purpose', '08 Recovery'];
+const N = DIGITS.length;
+const IDENTITY_ORDER = DIGITS.map((_, i) => i).join();
 
 const FIELD_SECTIONS = [
   ['REFLECTION', [
@@ -302,10 +301,10 @@ async function handleSubmit(request, env, url) {
   const [firstName, ...rest] = name.split(/\s+/).filter(Boolean);
   const lastName = rest.join(' ');
 
-  const ratings = Array.isArray(body.ratings) ? body.ratings.slice(0, 12).map((v) => (Number.isInteger(v) && v >= 1 && v <= 10 ? v : null)) : [];
-  if (ratings.length !== 12 || ratings.some((v) => v === null)) return json({ error: 'Please scan all 12 digits first.' }, 400);
+  const ratings = Array.isArray(body.ratings) && body.ratings.length === N ? body.ratings.map((v) => (Number.isInteger(v) && v >= 1 && v <= 10 ? v : null)) : [];
+  if (ratings.length !== N || ratings.some((v) => v === null)) return json({ error: `Please scan all ${N} digits first.` }, 400);
   const order = Array.isArray(body.order) ? body.order : [];
-  if (order.length !== 12 || [...order].sort((a, b) => a - b).join() !== '0,1,2,3,4,5,6,7,8,9,10,11') {
+  if (order.length !== N || [...order].sort((a, b) => a - b).join() !== IDENTITY_ORDER) {
     return json({ error: 'Please set your priorities first.' }, 400);
   }
   const notes = Array.isArray(body.notes) ? body.notes : [];

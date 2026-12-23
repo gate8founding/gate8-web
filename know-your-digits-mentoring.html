@@ -5,7 +5,7 @@
 <title>Know Your Digits™ · GATE8 · A course by Shanaze Reade</title>
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<meta name="description" content="Know Your Digits: a GATE8 personal-development workshop by Shanaze Reade. Explore the 12 digits of your life, scan where you are today, set your priorities, build your personal barcode and choose one action for the next seven days." />
+<meta name="description" content="Know Your Digits: a GATE8 personal-development workshop by Shanaze Reade. Explore the 8 digits of your life, scan where you are today, set your priorities, build your personal barcode and choose one action for the next seven days." />
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -97,7 +97,9 @@
 
   /* ---- Scan ---- */
   .scan-list { margin-top: 38px; display: grid; gap: 12px; }
-  .srow { display: grid; grid-template-columns: 48px minmax(200px, 1.1fr) minmax(260px, 1.5fr) minmax(200px, 1.4fr); gap: 18px; align-items: center; border: 1px solid rgba(244,241,236,.1); background: var(--ink-2); padding: 16px 20px; }
+  .srow { display: grid; grid-template-columns: 48px minmax(120px, 1fr) minmax(260px, 2.4fr); gap: 18px; align-items: center; border: 1px solid rgba(244,241,236,.1); background: var(--ink-2); padding: 16px 20px; }
+  .scan-key { display: flex; justify-content: space-between; margin-top: 30px; font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dirt); }
+  .scan-key + .scan-list { margin-top: 10px; }
   .srow .n { font-family: var(--mono); font-size: 13px; letter-spacing: .12em; color: var(--lime); }
   .srow .t { font-family: var(--display); font-weight: 600; font-size: 17px; line-height: 1.2; }
   .rate { display: flex; align-items: center; gap: 14px; }
@@ -147,7 +149,14 @@
   .route.featured { border-color: var(--lime); background: var(--ink-3); }
   .rtag { font-family: var(--mono); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--dirt); min-height: 30px; }
   .route h4 { font-family: var(--display); font-weight: 800; font-size: 26px; letter-spacing: -.01em; margin-top: 8px; }
-  .route .price { font-family: var(--display); font-weight: 800; font-size: 44px; line-height: 1; color: var(--lime); margin: 8px 0 14px; }
+  .route .price { font-family: var(--display); font-weight: 800; font-size: 44px; line-height: 1; color: var(--lime); margin: 8px 0 6px; }
+  .route .per { font-family: var(--mono); font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--dirt); margin-bottom: 14px; min-height: 14px; }
+  .price-toggle { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; margin: 0 0 24px; }
+  .pt-seg { display: inline-flex; border: 1px solid rgba(244,241,236,.3); }
+  .pt-btn { font-family: var(--display); font-weight: 700; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; padding: 12px 24px; background: transparent; color: var(--bone); border: 0; cursor: pointer; }
+  .pt-btn[aria-pressed="true"] { background: var(--lime); color: var(--ink); }
+  .pt-btn:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+  .pt-note { font-size: 14px; color: rgba(244,241,236,.7); max-width: 520px; line-height: 1.45; }
   .route p { font-size: 14.5px; line-height: 1.55; color: rgba(244,241,236,.76); flex: 1; margin-bottom: 20px; }
   .route .btn { padding: 13px 16px; font-size: 12px; justify-content: center; text-align: center; }
   .support { margin-top: 48px; padding: 28px 30px; border: 1px solid rgba(244,241,236,.14); border-left: 4px solid var(--cyan); background: var(--ink-2); max-width: 820px; }
@@ -189,7 +198,7 @@
   /* ---- Barcode ---- */
   .barcode-card { margin-top: 38px; background: var(--bone); color: var(--ink); padding: 30px; }
   .barcode-card svg { display: block; width: 100%; height: auto; }
-  .colour-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; margin-top: 18px; }
+  .colour-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin-top: 18px; }
   .colour-row label { display: flex; flex-direction: column; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; color: var(--dirt-deep); }
   .colour-row input[type=color] { width: 100%; max-width: 54px; height: 40px; padding: 0; border: 1px solid var(--dirt); background: none; cursor: pointer; }
   .bar-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
@@ -225,7 +234,7 @@
     .benefit-grid { grid-template-columns: repeat(2, 1fr); }
     .route-grid { grid-template-columns: repeat(2, 1fr); }
     .srow { grid-template-columns: 40px 1fr; }
-    .srow .rate, .srow .note { grid-column: 1 / -1; }
+    .srow .rate { grid-column: 1 / -1; }
     .message { grid-template-columns: 1fr; }
   }
   @media (max-width: 620px) {
@@ -270,7 +279,7 @@
   <div class="wrap">
     <a href="index.html" aria-label="GATE8 home"><img src="assets/gate8-logo-inverse.png" alt="GATE8" /></a>
     <div class="nav-right">
-      <div class="progress" aria-live="polite"><span id="progressText">0 / 12 scanned</span><div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div></div>
+      <div class="progress" aria-live="polite"><span id="progressText">0 / 8 scanned</span><div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div></div>
       <a href="#finish" data-goto="finish">Download PDF</a>
       <a href="index.html">Home</a>
     </div>
@@ -298,7 +307,7 @@
     <div class="wrap">
       <div class="step">Start here</div>
       <h2>Welcome to your journey</h2>
-      <p class="sub">Your 12 digits are areas of life you can explore. They are not labels, predictions, scientific measurements or a judgement of your worth. They are invitations to notice what is working and what deserves more care. There are no right or wrong answers, and you can come back as your life changes.</p>
+      <p class="sub">Your 8 digits are areas of life you can explore. They are not labels, predictions, scientific measurements or a judgement of your worth. They are invitations to notice what is working and what deserves more care. There are no right or wrong answers, and you can come back as your life changes.</p>
       <div class="message">
         <div><strong>Know it</strong><span>Discover and understand yourself.</span></div>
         <div><strong>Own it</strong><span>Celebrate strengths and recognise growth areas.</span></div>
@@ -307,7 +316,7 @@
       <div class="form-grid" style="margin-top:38px">
         <div class="field"><label for="myName">My name</label><input type="text" id="myName" autocomplete="given-name" data-save="name" placeholder="Your first name" /></div>
       </div>
-      <h3 style="font-family:var(--display);font-size:24px;margin-top:60px">The 12 digits of your life</h3>
+      <h3 style="font-family:var(--display);font-size:24px;margin-top:60px">The 8 digits of your life</h3>
       <div class="digit-grid" id="digitGrid"></div>
     </div>
   </section>
@@ -317,7 +326,8 @@
     <div class="wrap">
       <div class="step">Self-assessment</div>
       <h2>My personal digits scan</h2>
-      <p class="sub">Rate each area from 1 (needs attention) to 10 (thriving today), then add a short note if you like. This is a snapshot, not a judgement. Some digits may feel strong today and others may need attention. That is not failure. It is information.</p>
+      <p class="sub">Rate each area from 1 (needs attention) to 10 (thriving today). This is a snapshot, not a judgement. Some digits may feel strong today and others may need attention. That is not failure. It is information.</p>
+      <div class="scan-key" aria-hidden="true"><span>1 needs attention</span><span>10 thriving</span></div>
       <div class="scan-list" id="scanList"></div>
       <p class="note-hint">Your value is not a score. Your worth never depends on your rating, and you do not need to be perfect in every area.</p>
     </div>
@@ -358,16 +368,16 @@
     <div class="wrap">
       <div class="step">Creative activity</div>
       <h2>Create your own barcode</h2>
-      <p class="sub">Every group of bars is one of your 12 digits. The more bars, the higher you scored that digit. The thicker the bars, the higher you ranked it as a priority. Colours start from how each digit feels today, and you can change any of them to express how that part of your life feels. This is personal reflection artwork, not a machine-readable barcode.</p>
+      <p class="sub">Every group of bars is one of your 8 digits. The more bars, the higher you scored that digit. The thicker the bars, the higher you ranked it as a priority. Colours start from how each digit feels today, and you can change any of them to express how that part of your life feels. This is personal reflection artwork, not a machine-readable barcode.</p>
       <div class="barcode-card">
-        <svg id="barcodeSvg" viewBox="0 0 1000 270" role="img" aria-labelledby="bcTitle"><title id="bcTitle">Your personal barcode of 12 digit groups</title></svg>
+        <svg id="barcodeSvg" viewBox="0 0 1000 270" role="img" aria-labelledby="bcTitle"><title id="bcTitle">Your personal barcode of 8 digit groups</title></svg>
         <div class="colour-row" id="colourRow"></div>
         <div class="bar-actions">
           <button type="button" class="btn btn-ghost" id="resetColours">Reset colours</button>
           <button type="button" class="btn btn-solid" id="dlBarcode">Download my barcode (PNG)</button>
           <button type="button" class="btn btn-ghost" data-goto="finish">Download my PDF report</button>
         </div>
-        <p class="legend">Read each group left to right as digits 01 to 12. More bars = higher score. Thicker bars = higher priority (P1 is your top priority). A single faded bar is a digit you have not scanned yet.</p>
+        <p class="legend">Read each group left to right as digits 01 to 08. More bars = higher score. Thicker bars = higher priority (P1 is your top priority). A single faded bar is a digit you have not scanned yet.</p>
       </div>
       <div class="form-grid">
         <div class="field"><label for="f-colours">What do your colours tell you?</label><textarea id="f-colours" data-save="coloursTell" rows="3"></textarea></div>
@@ -452,34 +462,45 @@
       </div>
 
       <h3 class="sell-h">Four routes to working with Shanaze</h3>
+      <div class="price-toggle no-print" role="group" aria-label="Choose pricing">
+        <div class="pt-seg">
+          <button type="button" class="pt-btn" data-tier="normal" aria-pressed="true">Normal</button>
+          <button type="button" class="pt-btn" data-tier="corporate" aria-pressed="false">Corporate</button>
+        </div>
+        <p class="pt-note" id="ptNote"></p>
+      </div>
       <div class="route-grid">
-        <article class="route">
+        <article class="route" data-key="RESET" data-sessions="1" data-corporate="195">
           <div class="rtag">Individual mentoring</div>
           <h4>RESET</h4>
-          <div class="price">£195</div>
+          <div class="price">£95</div>
+          <div class="per"></div>
           <p>A standalone 60-minute session focused on a personal challenge, mindset, direction, recovery or performance.</p>
-          <a class="btn btn-ghost" href="#enquire" data-package="RESET (£195)" data-route="RESET">Enquire about RESET</a>
+          <a class="btn btn-ghost" href="#enquire" data-package="RESET (£95)" data-route="RESET">Enquire about RESET</a>
         </article>
-        <article class="route">
+        <article class="route" data-key="REBUILD" data-sessions="6" data-corporate="995">
           <div class="rtag">Six-session programme</div>
           <h4>REBUILD</h4>
-          <div class="price">£995</div>
+          <div class="price">£485</div>
+          <div class="per"></div>
           <p>Six one-to-one sessions, personal goal setting, accountability and an action plan, including support through addiction and recovery.</p>
-          <a class="btn btn-ghost" href="#enquire" data-package="REBUILD (£995)" data-route="REBUILD">Enquire about REBUILD</a>
+          <a class="btn btn-ghost" href="#enquire" data-package="REBUILD (£485)" data-route="REBUILD">Enquire about REBUILD</a>
         </article>
-        <article class="route featured">
+        <article class="route featured" data-key="BREAKTHROUGH" data-sessions="12" data-corporate="1995">
           <div class="rtag">12-week programme</div>
           <h4>BREAKTHROUGH</h4>
-          <div class="price">£1,995</div>
+          <div class="price">£970</div>
+          <div class="per"></div>
           <p>Twelve sessions, structured personal development and agreed between-session support, including long-term recovery support.</p>
-          <a class="btn btn-solid" href="#enquire" data-package="BREAKTHROUGH (£1,995)" data-route="BREAKTHROUGH">Enquire about BREAKTHROUGH</a>
+          <a class="btn btn-solid" href="#enquire" data-package="BREAKTHROUGH (£970)" data-route="BREAKTHROUGH">Enquire about BREAKTHROUGH</a>
         </article>
-        <article class="route">
-          <div class="rtag">Corporate-funded mentoring</div>
+        <article class="route" data-key="PERFORM" data-sessions="12" data-corporate="3500" data-tag-normal="Six-month programme" data-tag-corporate="Corporate-funded mentoring">
+          <div class="rtag">Six-month programme</div>
           <h4>PERFORM</h4>
-          <div class="price">£3,500</div>
+          <div class="price">£1,705</div>
+          <div class="per"></div>
           <p>A six-month programme of 12 sessions for senior professionals, emerging leaders or employees facing personal and professional challenges.</p>
-          <a class="btn btn-ghost" href="#enquire" data-package="PERFORM (£3,500)" data-route="PERFORM">Enquire about PERFORM</a>
+          <a class="btn btn-ghost" href="#enquire" data-package="PERFORM (£1,705)" data-route="PERFORM">Enquire about PERFORM</a>
         </article>
       </div>
 
@@ -551,28 +572,27 @@
   'use strict';
 
   var DIGITS = [
-    { n: '01', t: 'Physical Wellbeing', d: 'Movement, exercise, nourishment, sleep and rest.', q: 'What is one kind way I can care for my body?' },
-    { n: '02', t: 'Purpose & Calling', d: 'The values and activities that give your life meaning.', q: 'When do I feel most purposeful?' },
-    { n: '03', t: 'Spirituality & Faith', d: 'Faith, prayer, reflection, spiritual practice or deeper values.', q: 'What grounds me when life feels uncertain?' },
-    { n: '04', t: 'Identity & Self-Worth', d: 'Understanding who you are beyond roles and approval.', q: 'What do I value about myself?' },
-    { n: '05', t: 'Mental & Emotional Wellbeing', d: 'Emotional awareness, coping skills, healing and support.', q: 'What helps me feel emotionally supported?' },
-    { n: '06', t: 'Relationships & Connection', d: 'Friendship, family, community, love and boundaries.', q: 'Which connections help me flourish?' },
-    { n: '07', t: 'Gifts & Talents', d: 'Recognising abilities, strengths and creativity.', q: 'Which strength am I ready to use more?' },
-    { n: '08', t: 'Growth & Education', d: 'Curiosity, learning and willingness to change.', q: 'What would I like to learn next?' },
-    { n: '09', t: 'Financial Wellbeing', d: 'Money habits, planning, confidence and stability.', q: 'What small money habit could help me?' },
-    { n: '10', t: 'Character & Integrity', d: 'Values, honesty, accountability and daily choices.', q: 'Where can my actions better match my values?' },
-    { n: '11', t: 'Service & Impact', d: 'Supporting others and contributing to your community.', q: 'What positive difference can I make?' },
-    { n: '12', t: 'Legacy & Vision', d: 'Your hopes for the future and what you want to pass on.', q: 'What do I want to build or leave behind?' }
+    { n: '01', t: 'Physical', d: 'Movement, exercise, nourishment, sleep and rest.', q: 'What is one kind way I can care for my body?' },
+    { n: '02', t: 'Mental', d: 'Focus, clarity, learning and how you think under pressure.', q: 'What helps me think clearly?' },
+    { n: '03', t: 'Emotional', d: 'Awareness of your feelings, how you cope, and who you can lean on.', q: 'What helps me feel emotionally supported?' },
+    { n: '04', t: 'Spiritual', d: 'Faith, prayer, reflection, spiritual practice or deeper values.', q: 'What grounds me when life feels uncertain?' },
+    { n: '05', t: 'Social', d: 'Friendship, family, community, love and boundaries.', q: 'Which connections help me flourish?' },
+    { n: '06', t: 'Financial', d: 'Money habits, planning, confidence and stability.', q: 'What small money habit could help me?' },
+    { n: '07', t: 'Purpose', d: 'The values and activities that give your life meaning.', q: 'When do I feel most purposeful?' },
+    { n: '08', t: 'Recovery', d: 'Rest, healing and bouncing back from setbacks, burnout, injury or addiction.', q: 'What helps me recover and keep going?' }
   ];
+  var N = DIGITS.length;
+  var IDENTITY = DIGITS.map(function (_, i) { return i; });
 
-  var KEY = 'gate8_know_your_digits_v1';
+  // v2: the tool moved from 12 digits to 8, so earlier saved answers are not carried over.
+  var KEY = 'gate8_know_your_digits_v2';
   var state = load();
-  state.ratings = state.ratings || new Array(12).fill(null);
-  state.notes = state.notes || new Array(12).fill('');
-  state.colours = state.colours || new Array(12).fill(null);
+  state.ratings = state.ratings || new Array(N).fill(null);
+  state.notes = state.notes || new Array(N).fill('');
+  state.colours = state.colours || new Array(N).fill(null);
   // Priority order: array of digit indexes, most important first.
-  if (!Array.isArray(state.order) || state.order.length !== 12 || state.order.slice().sort(function (a, b) { return a - b; }).join() !== '0,1,2,3,4,5,6,7,8,9,10,11') {
-    state.order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  if (!Array.isArray(state.order) || state.order.length !== N || state.order.slice().sort(function (a, b) { return a - b; }).join() !== IDENTITY.join()) {
+    state.order = IDENTITY.slice();
   }
 
   function load() {
@@ -600,10 +620,8 @@
       '<div class="n">' + d.n + '</div>' +
       '<div class="t">' + esc(d.t) + '</div>' +
       '<div class="rate" id="rate' + i + '"><div style="flex:1"><label class="sr" for="r' + i + '">Rate ' + esc(d.t) + ' from 1 to 10</label>' +
-        '<input type="range" min="1" max="10" step="1" value="5" id="r' + i + '" data-i="' + i + '" />' +
-        '<div class="scale" aria-hidden="true"><span>1 needs attention</span><span>10 thriving</span></div></div>' +
+        '<input type="range" min="1" max="10" step="1" value="5" id="r' + i + '" data-i="' + i + '" /></div>' +
         '<output id="o' + i + '" for="r' + i + '">–</output></div>' +
-      '<div class="note"><label class="sr" for="n' + i + '">Note on ' + esc(d.t) + '</label><textarea id="n' + i + '" data-i="' + i + '" rows="2" placeholder="A short note (optional)"></textarea></div>' +
     '</div>';
   }).join('');
 
@@ -613,14 +631,13 @@
     $('o' + i).textContent = v == null ? '–' : v;
     box.classList.toggle('set', v != null);
   }
-  DIGITS.forEach(function (_, i) { paintRating(i); $('n' + i).value = state.notes[i] || ''; });
+  DIGITS.forEach(function (_, i) { paintRating(i); });
 
   $('scanList').addEventListener('input', function (e) {
     var i = e.target.getAttribute('data-i');
-    if (i == null) return;
+    if (i == null || e.target.type !== 'range') return;
     i = +i;
-    if (e.target.type === 'range') { state.ratings[i] = +e.target.value; paintRating(i); refresh(); }
-    else { state.notes[i] = e.target.value; }
+    state.ratings[i] = +e.target.value; paintRating(i); refresh();
     save();
   });
 
@@ -658,11 +675,12 @@
   // Barcode: each digit is a group of bars. Bar COUNT = score (1-10). Bar THICKNESS = priority rank (P1 thickest).
   function drawBarcode() {
     var svg = $('barcodeSvg');
-    var out = '<title id="bcTitle">Your personal barcode of 12 digit groups. More bars mean a higher score. Thicker bars mean a higher priority.</title><rect width="1000" height="270" fill="#F4F1EC"/>';
-    var slot = 940 / 12, x0 = 30, gap = 1.4;
+    var out = '<title id="bcTitle">Your personal barcode of ' + N + ' digit groups. More bars mean a higher score. Thicker bars mean a higher priority.</title><rect width="1000" height="270" fill="#F4F1EC"/>';
+    // Bar sizes are fractions of each digit\'s slot, so the same shape works for any number of digits (matches assets/kyd-report.js).
+    var slot = 940 / N, x0 = 30, tMax = slot * 0.0715, tMin = slot * 0.0255, gap = slot * 0.0179;
     DIGITS.forEach(function (d, i) {
       var v = state.ratings[i], rank = state.order.indexOf(i);        // rank 0 = top priority
-      var thick = 5.6 - rank * (3.6 / 11);                            // 5.6 down to 2.0
+      var thick = tMax - rank * (tMax - tMin) / (N - 1);              // thickest = top priority
       var count = v == null ? 1 : v;
       var groupW = count * thick + (count - 1) * gap;
       var gx = x0 + i * slot + (slot - groupW) / 2;
@@ -683,7 +701,7 @@
     var i = e.target.getAttribute('data-ci'); if (i == null) return;
     state.colours[+i] = e.target.value; drawBarcode(); save();
   });
-  $('resetColours').addEventListener('click', function () { state.colours = new Array(12).fill(null); paintColourInputs(); drawBarcode(); save(); toast('Colours reset'); });
+  $('resetColours').addEventListener('click', function () { state.colours = new Array(N).fill(null); paintColourInputs(); drawBarcode(); save(); toast('Colours reset'); });
 
   /* ---- Branded report data, shared by the PNG card and the PDF ---- */
   function todayText() { return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
@@ -761,7 +779,7 @@
         '<div class="rank-title">' + esc(d.t) + '<small>Digit ' + d.n + ' · ' + (v == null ? 'not scanned yet' : 'scored ' + v + '/10') + '</small></div>' +
         '<span class="rank-badge">' + (pos === 0 ? 'Top priority' : 'Priority ' + (pos + 1)) + '</span>' +
         '<div class="rank-btns"><button type="button" data-move="-1" aria-label="Move ' + esc(d.t) + ' up"' + (pos === 0 ? ' disabled' : '') + '>&#9650;</button>' +
-        '<button type="button" data-move="1" aria-label="Move ' + esc(d.t) + ' down"' + (pos === 11 ? ' disabled' : '') + '>&#9660;</button></div></li>';
+        '<button type="button" data-move="1" aria-label="Move ' + esc(d.t) + ' down"' + (pos === N - 1 ? ' disabled' : '') + '>&#9660;</button></div></li>';
     }).join('');
     if (focus) {
       var li = rankList.querySelector('li[data-i="' + focus.i + '"]');
@@ -772,7 +790,7 @@
   function orderChanged(focus) { state.ranked = true; save(); renderRank(focus); drawBarcode(); suggest(); }
   function moveItem(i, delta, focus) {
     var p = state.order.indexOf(i), q = p + delta;
-    if (q < 0 || q > 11) return;
+    if (q < 0 || q > N - 1) return;
     state.order.splice(p, 1); state.order.splice(q, 0, i);
     orderChanged(focus);
   }
@@ -818,12 +836,12 @@
     });
     orderChanged(); toast('Ordered from your lowest scores. Drag to adjust.');
   });
-  $('rankReset').addEventListener('click', function () { state.order = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; state.ranked = false; save(); renderRank(); drawBarcode(); suggest(); toast('Back to digit order'); });
+  $('rankReset').addEventListener('click', function () { state.order = IDENTITY.slice(); state.ranked = false; save(); renderRank(); drawBarcode(); suggest(); toast('Back to digit order'); });
 
   function refresh() {
     var n = ranked().length;
-    $('progressText').textContent = n + ' / 12 scanned';
-    $('progressFill').style.width = (n / 12 * 100) + '%';
+    $('progressText').textContent = n + ' / ' + N + ' scanned';
+    $('progressFill').style.width = (n / N * 100) + '%';
     renderRank(); drawBarcode(); paintColourInputs(); suggest();
   }
 
@@ -834,8 +852,8 @@
   $('finishForm').addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('fName').value.trim(), email = $('fEmail').value.trim(), btn = $('downloadBtn');
-    var left = 12 - ranked().length;
-    if (left > 0) { setMsg('Please scan all 12 digits first (' + left + ' to go).', 'err'); $('scan').scrollIntoView(); return; }
+    var left = N - ranked().length;
+    if (left > 0) { setMsg('Please scan all ' + N + ' digits first (' + left + ' to go).', 'err'); $('scan').scrollIntoView(); return; }
     if (!name) { setMsg('Please add your name.', 'err'); $('fName').focus(); return; }
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setMsg('Please enter a valid email address.', 'err'); $('fEmail').focus(); return; }
     if (!$('fConsent').checked) { setMsg('Please tick the box to confirm you are happy for GATE8 to store a copy.', 'err'); $('fConsent').focus(); return; }
@@ -930,6 +948,40 @@
     if (!open) enqRoute = a.getAttribute('data-package') || '';   // e.g. "REBUILD (£995)"
     $('enquiryPickNote').textContent = open ? 'Please mention it in your message below.' : 'We have added it to your message below.';
   });
+
+  /* ---- Pricing: Normal / Corporate ---- */
+  // Corporate = the list prices in data-corporate. Normal = the same percentage reduction that takes a
+  // single session from £195 to £95 (about 51%), applied to every route and rounded to the nearest £5.
+  // To change a price, edit data-corporate on the route, or the two numbers below.
+  var CORP_SINGLE = 195, NORMAL_SINGLE = 95;
+  var TIER_NOTES = {
+    normal: 'Normal pricing is for individuals paying for their own mentoring.',
+    corporate: 'Corporate pricing is for mentoring paid for by an employer or organisation.'
+  };
+  function money(n) { return '£' + n.toLocaleString('en-GB'); }
+  function normalPrice(corp) { return Math.round(corp * NORMAL_SINGLE / CORP_SINGLE / 5) * 5; }
+  function setTier(tier, fromUser) {
+    state.tier = tier;
+    Array.prototype.forEach.call(document.querySelectorAll('.pt-btn'), function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-tier') === tier ? 'true' : 'false'); });
+    $('ptNote').textContent = TIER_NOTES[tier];
+    Array.prototype.forEach.call(document.querySelectorAll('.route[data-key]'), function (r) {
+      var corp = +r.getAttribute('data-corporate'), sessions = +r.getAttribute('data-sessions');
+      var price = tier === 'corporate' ? corp : normalPrice(corp);
+      r.querySelector('.price').textContent = money(price);
+      r.querySelector('.per').textContent = sessions === 1 ? '1 session' : sessions + ' sessions · about ' + money(Math.round(price / sessions)) + ' each';
+      var tag = r.getAttribute('data-tag-' + tier); if (tag) r.querySelector('.rtag').textContent = tag;
+      r.querySelector('[data-package]').setAttribute('data-package', r.getAttribute('data-key') + ' (' + money(price) + (tier === 'corporate' ? ', corporate' : '') + ')');
+    });
+    if (fromUser) {
+      save();
+      // A route picked at the old price is no longer right. Clear it unless the enquiry form is already open.
+      if ($('inline-TNzJ0sIbEPKUYH9cyerb').hidden) { enqRoute = ''; $('enquiryPick').hidden = true; }
+    }
+  }
+  document.querySelector('.price-toggle').addEventListener('click', function (e) {
+    var b = e.target.closest('.pt-btn'); if (b) setTier(b.getAttribute('data-tier'), true);
+  });
+  setTier(state.tier === 'corporate' ? 'corporate' : 'normal');
 
   /* ---- Clear ---- */
   $('clearBtn').addEventListener('click', function () {

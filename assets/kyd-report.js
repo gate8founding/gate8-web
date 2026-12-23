@@ -3,8 +3,9 @@
  *   KYDReport.buildPdf(jsPDF, data, assets)  -> jsPDF document (branded A4 report)
  *   KYDReport.drawCard(ctx, data, assets, W, H) -> paints the branded barcode image onto a canvas
  *
- * data   = { name, dateText, digits:[{n,t}], ratings:[12], notes:[12], order:[12 indexes, top priority first],
- *            colours:[12 hex], fields:{...} }
+ * data   = { name, dateText, digits:[{n,t}], ratings:[one per digit], notes:[one per digit],
+ *            order:[digit indexes, top priority first], colours:[hex per digit], fields:{...} }
+ *          Works for any number of digits (the tool currently uses 8).
  * assets = { fonts:{ key: base64 TTF }, logoDark: dataURL, logoLight: dataURL }   (PDF)
  *          { logoLight: HTMLImageElement }                                          (canvas card)
  */
@@ -37,11 +38,12 @@
   /* ---------- barcode geometry (shared by the PDF and the image) ----------
      Each digit is a group of bars. Bar COUNT = score (1-10). Bar THICKNESS = priority (P1 thickest). */
   function barcode(data, width) {
-    var slot = width / 12, tMax = slot * 0.0715, tMin = slot * 0.0255, gap = slot * 0.0179;
+    var n = data.digits.length;
+    var slot = width / n, tMax = slot * 0.0715, tMin = slot * 0.0255, gap = slot * 0.0179;
     var bars = [], labels = [];
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < n; i++) {
       var v = data.ratings[i], rank = data.order.indexOf(i);
-      var thick = tMax - rank * (tMax - tMin) / 11, count = v == null ? 1 : v;
+      var thick = tMax - rank * (tMax - tMin) / (n - 1), count = v == null ? 1 : v;
       var groupW = count * thick + (count - 1) * gap, gx = i * slot + (slot - groupW) / 2;
       for (var b = 0; b < count; b++) bars.push({ x: gx + b * (thick + gap), w: thick, colour: data.colours[i], faded: v == null });
       labels.push({ cx: i * slot + slot / 2, num: data.digits[i].n, pri: 'P' + (rank + 1) });
@@ -171,7 +173,7 @@
 
     var tileW = (CW - 9) / 4, tileH = 26, tiles = [
       { big: average(data.ratings).toFixed(1), label: 'average score out of 10', dark: true },
-      { big: scored.length + '/12', label: 'digits scanned' },
+      { big: scored.length + '/' + data.digits.length, label: 'digits scanned' },
       { name: digitName(top), label: 'your top priority (' + (data.ratings[top] != null ? data.ratings[top] + '/10' : 'not scanned') + ')' },
       { name: digitName(hi), label: 'your highest score (' + data.ratings[hi] + '/10)' }
     ];
@@ -185,12 +187,12 @@
     y += tileH + 8;
 
     // Score by digit
-    var rowH = 7.3, cardH = 12 * rowH + 12;
+    var rowH = 8.4, cardH = data.digits.length * rowH + 12;
     card(M, y, CW, cardH);
     T('SCORE BY DIGIT', M + 5, y + 4.5, { font: 'm', size: 6.5, color: C.dirtDeep, track: 0.4 });
     T('1 needs attention   \u00b7   10 thriving', PW - M - 5, y + 4.5, { font: 'm', size: 6.2, color: C.dirt, align: 'right' });
     var ry = y + 11;
-    for (var i = 0; i < 12; i++) {
+    for (var i = 0; i < data.digits.length; i++) {
       var v = data.ratings[i], rank = data.order.indexOf(i);
       fill(data.colours[i]); stroke(C.ink, 0.15); doc.rect(M + 5, ry + 0.7, 3.4, 3.4, 'FD');
       T(data.digits[i].n, M + 10.5, ry + 1.1, { font: 'm', size: 7, color: C.dirtDeep });
