@@ -5,8 +5,9 @@
 // in wrangler.jsonc. Everything else is served straight from assets as before.
 //
 // What it does:
-//   1. Password gate (HTTP Basic auth) in front of /know-your-digits-mentoring while the
-//      page is in preview. Set PAGE_PUBLIC to "true" in wrangler.jsonc to open it up.
+//   1. Password landing page in front of /know-your-digits-mentoring while the page is in
+//      preview. A correct password sets a signed, HttpOnly session cookie (7 days). Set
+//      PAGE_PUBLIC to "true" in wrangler.jsonc to open it up.
 //   2. POST /know-your-digits-mentoring/submit: stores a copy of the visitor's digits in
 //      the Gate8 GoHighLevel sub-account (contact + tag + note).
 //
@@ -56,6 +57,10 @@ const FIELD_SECTIONS = [
   ]],
 ];
 
+const LOGIN = PAGE + '/login';
+const COOKIE = 'kyd_session';
+const SESSION_SECONDS = 60 * 60 * 24 * 7; // stay signed in for 7 days
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -67,13 +72,28 @@ export default {
 
     // Passwords and personal answers must never cross the network unencrypted.
     // 308 keeps the method, so a stray http POST is retried over https. Local dev is exempt.
-    if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+    if (url.protocol === 'http:' && !isLocal(url)) {
       url.protocol = 'https:';
       return new Response(null, { status: 308, headers: { Location: url.toString(), 'Cache-Control': 'no-store' } });
     }
 
-    const blocked = await gate(request, env);
-    if (blocked) return blocked;
+    if (!isPublic(env)) {
+      if (!env.PREVIEW_PASSWORD) {
+        // Fail closed: never serve the page if the password has not been configured.
+        return page(unavailablePage(), 503);
+      }
+      if (url.pathname === LOGIN) return handleLogin(request, env, url);
+
+      if (!(await hasSession(request, env))) {
+        if (url.pathname === SUBMIT) return json({ error: 'Please sign in again.' }, 401);
+        return page(loginPage(''), 401);
+      }
+    }
+
+    if (url.pathname === LOGIN) {
+      // Already signed in (or the page is public): just go to the page.
+      return new Response(null, { status: 303, headers: { Location: PAGE, 'Cache-Control': 'no-store' } });
+    }
 
     if (url.pathname === SUBMIT) {
       if (request.method !== 'POST') return json({ error: 'Method not allowed' }, 405, { Allow: 'POST' });
@@ -88,39 +108,19 @@ export default {
   },
 };
 
-/* ---------------- password gate ---------------- */
+/* ---------------- password landing page and session ---------------- */
 
 function isPublic(env) {
   return String(env.PAGE_PUBLIC).toLowerCase() === 'true';
 }
 
-async function gate(request, env) {
-  if (isPublic(env)) return null;
-  const noStore = { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' };
-
-  const expected = env.PREVIEW_PASSWORD;
-  if (!expected) {
-    // Fail closed: never serve the page if the password has not been configured.
-    return new Response('This preview is not available yet.', { status: 503, headers: noStore });
-  }
-
-  const auth = request.headers.get('Authorization') || '';
-  if (auth.startsWith('Basic ')) {
-    try {
-      const bytes = Uint8Array.from(atob(auth.slice(6)), (c) => c.charCodeAt(0));
-      const decoded = new TextDecoder().decode(bytes);
-      const given = decoded.slice(decoded.indexOf(':') + 1); // username is ignored
-      if (await safeEqual(given, expected)) return null;
-    } catch (_) { /* fall through to 401 */ }
-  }
-  return new Response('Password required.', {
-    status: 401,
-    headers: { ...noStore, 'WWW-Authenticate': 'Basic realm="GATE8 preview", charset="UTF-8"' },
-  });
+function isLocal(url) {
+  return ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname);
 }
 
+const enc = new TextEncoder();
+
 async function safeEqual(a, b) {
-  const enc = new TextEncoder();
   const [ha, hb] = await Promise.all([
     crypto.subtle.digest('SHA-256', enc.encode(a)),
     crypto.subtle.digest('SHA-256', enc.encode(b)),
@@ -129,6 +129,115 @@ async function safeEqual(a, b) {
   let diff = 0;
   for (let i = 0; i < x.length; i++) diff |= x[i] ^ y[i];
   return diff === 0;
+}
+
+// Session cookies are signed with the password AND the GHL token, so a stolen cookie
+// cannot be used to work out the password offline. Changing either one signs everyone out.
+async function sign(env, message) {
+  const material = `kyd-session|${env.PREVIEW_PASSWORD}|${env.GHL_PRIVATE_TOKEN || ''}`;
+  const key = await crypto.subtle.importKey('raw', enc.encode(material), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(message)));
+  return [...sig].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function makeSession(env) {
+  const exp = String(Math.floor(Date.now() / 1000) + SESSION_SECONDS);
+  return `${exp}.${await sign(env, exp)}`;
+}
+
+async function hasSession(request, env) {
+  const m = (request.headers.get('Cookie') || '').match(new RegExp('(?:^|;\\s*)' + COOKIE + '=([^;]+)'));
+  if (!m) return false;
+  const [exp, sig] = m[1].split('.');
+  if (!exp || !sig || !/^\d+$/.test(exp) || Number(exp) < Date.now() / 1000) return false;
+  return safeEqual(sig, await sign(env, exp));
+}
+
+async function handleLogin(request, env, url) {
+  if (request.method !== 'POST') return new Response(null, { status: 303, headers: { Location: PAGE, 'Cache-Control': 'no-store' } });
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== url.origin) return page(loginPage('Something went wrong. Please try again.'), 403);
+
+  let given = '';
+  try { given = String((await request.formData()).get('password') || ''); } catch (_) { /* treated as empty */ }
+
+  if (given && (await safeEqual(given, env.PREVIEW_PASSWORD))) {
+    const cookie = [
+      `${COOKIE}=${await makeSession(env)}`,
+      `Path=${PAGE}`,
+      `Max-Age=${SESSION_SECONDS}`,
+      'HttpOnly',
+      'SameSite=Lax',
+      ...(url.protocol === 'https:' ? ['Secure'] : []),
+    ].join('; ');
+    return new Response(null, { status: 303, headers: { Location: PAGE, 'Set-Cookie': cookie, 'Cache-Control': 'no-store' } });
+  }
+
+  await new Promise((r) => setTimeout(r, 800)); // slows down guessing
+  return page(loginPage('That password is not right. Please try again.'), 401);
+}
+
+function page(html, status) {
+  return new Response(html, {
+    status,
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow' },
+  });
+}
+
+const SHELL_HEAD = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Know Your Digits™ · GATE8 preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Archivo:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0A0A0A; --ink-2:#161618; --bone:#F4F1EC; --lime:#D2FF00; --cyan:#16D4C6; --magenta:#FF04FF; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { min-height:100vh; display:grid; place-items:center; padding:24px; background:var(--ink); color:var(--bone); font-family:"Archivo",system-ui,sans-serif; -webkit-font-smoothing:antialiased;
+    background-image:linear-gradient(rgba(244,241,236,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(244,241,236,.04) 1px,transparent 1px); background-size:64px 64px; }
+  .card { width:100%; max-width:440px; background:var(--ink-2); border:1px solid rgba(244,241,236,.12); padding:40px 34px 34px; }
+  .logo { height:44px; margin-bottom:28px; }
+  .eyebrow { font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--cyan); }
+  h1 { font-family:"Poppins",sans-serif; font-weight:800; text-transform:uppercase; font-size:34px; line-height:1; letter-spacing:-.01em; margin:12px 0 14px; }
+  h1 sup { font-size:.35em; vertical-align:top; position:relative; top:.4em; font-family:"Archivo",sans-serif; font-weight:600; }
+  p { font-size:15px; line-height:1.55; color:rgba(244,241,236,.75); }
+  label { display:block; font-family:"Poppins",sans-serif; font-weight:600; font-size:14px; margin:26px 0 8px; color:var(--bone); }
+  input[type=password] { width:100%; background:var(--ink); color:var(--bone); border:1px solid rgba(244,241,236,.25); padding:14px 16px; font-size:17px; font-family:inherit; border-radius:0; }
+  input[type=password]:focus { outline:none; border-color:var(--lime); }
+  button { width:100%; margin-top:18px; background:var(--lime); color:var(--ink); border:0; padding:16px; font-family:"Poppins",sans-serif; font-weight:700; font-size:13px; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; transition:transform .15s, box-shadow .15s; }
+  button:hover { transform:translate(-2px,-2px); box-shadow:5px 5px 0 var(--magenta); }
+  :focus-visible { outline:3px solid var(--lime); outline-offset:3px; }
+  .err { margin-top:16px; color:#ff7a9c; font-size:14.5px; }
+  .back { display:inline-block; margin-top:26px; font-family:"JetBrains Mono",monospace; font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:rgba(244,241,236,.6); text-decoration:none; }
+  .back:hover { color:var(--lime); }
+</style></head><body><main class="card">
+<img class="logo" src="/assets/gate8-logo-inverse.png" alt="GATE8" />`;
+
+const SHELL_TAIL = `<a class="back" href="/">← Back to wearegate8.com</a></main></body></html>`;
+
+function loginPage(error) {
+  const msg = error ? `<p class="err" role="alert">${error}</p>` : '';
+  return `${SHELL_HEAD}
+<div class="eyebrow">Private preview</div>
+<h1>Know Your Digits<sup>™</sup></h1>
+<p>This page is in preview. Enter the password you were given to continue.</p>
+<form method="post" action="${LOGIN}">
+  <input type="text" name="username" value="preview" autocomplete="username" hidden aria-hidden="true" tabindex="-1" />
+  <label for="pw">Password</label>
+  <input id="pw" type="password" name="password" autocomplete="current-password" required autofocus />
+  ${msg}
+  <button type="submit">Continue</button>
+</form>
+${SHELL_TAIL}`;
+}
+
+function unavailablePage() {
+  return `${SHELL_HEAD}
+<div class="eyebrow">Private preview</div>
+<h1>Know Your Digits<sup>™</sup></h1>
+<p>This preview is not available yet. Please check back soon.</p>
+${SHELL_TAIL}`;
 }
 
 /* ---------------- submit: store a copy in GoHighLevel ---------------- */
