@@ -1,0 +1,29 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "gate8-web",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-07-08",
+  "observability": {
+    "enabled": true
+  },
+  "assets": {
+    "directory": ".",
+    "binding": "ASSETS",
+    // Only the Know Your Digits page and its submit route run Worker code first.
+    // Every other URL is served straight from the static files, as before.
+    "run_worker_first": [
+      "/know-your-digits-mentoring",
+      "/know-your-digits-mentoring.html",
+      "/know-your-digits-mentoring/*"
+    ]
+  },
+  "vars": {
+    // Gate8 GoHighLevel sub-account (location) ID. Not a secret.
+    "GHL_LOCATION_ID": "SCa9EhclMtmu7EJV0byU",
+    // "false" = the Know Your Digits page needs the preview password. Change to "true" to launch it publicly.
+    "PAGE_PUBLIC": "false"
+  },
+  "compatibility_flags": [
+    "nodejs_compat"
+  ]
+}
