@@ -65,6 +65,13 @@ export default {
     const mine = url.pathname === PAGE || url.pathname === PAGE + '.html' || url.pathname.startsWith(PAGE + '/');
     if (!mine) return env.ASSETS.fetch(request);
 
+    // Passwords and personal answers must never cross the network unencrypted.
+    // 308 keeps the method, so a stray http POST is retried over https. Local dev is exempt.
+    if (url.protocol === 'http:' && !['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) {
+      url.protocol = 'https:';
+      return new Response(null, { status: 308, headers: { Location: url.toString(), 'Cache-Control': 'no-store' } });
+    }
+
     const blocked = await gate(request, env);
     if (blocked) return blocked;
 
