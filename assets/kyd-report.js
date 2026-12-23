@@ -278,7 +278,7 @@
     rrect(M, y, CW, nh2, 3, C.white, C.bone2);
     fill(C.cyan); doc.rect(M, y + 3, 1.3, nh2 - 6, 'F');
     T('TALK IT THROUGH WITH SHANAZE', M + 8, y + 7, { font: 'xb', size: 12.5, lh: 1.1 });
-    T('Know Your Digits shows you where you are. Mentoring is how you move. If you would like to talk this report through, or work on it with Shanaze, there are four ways in:', M + 8, y + 14, { font: 'r', size: 8.5, color: C.dirtDeep, maxW: CW - 16, lh: 1.35 });
+    T('Know Your Digits shows you where you are. Mentoring is how you move, including support through addiction and recovery. If you would like to talk this report through, or work on it with Shanaze, there are four ways in:', M + 8, y + 14, { font: 'r', size: 8.5, color: C.dirtDeep, maxW: CW - 16, lh: 1.35 });
     var rts = [['RESET', 'One 60-minute session'], ['REBUILD', 'Six one-to-one sessions'], ['BREAKTHROUGH', '12-week programme'], ['PERFORM', 'Six-month, employer-funded']], rw = (CW - 16 - 9) / 4;
     rts.forEach(function (r, i) {
       var x = M + 8 + i * (rw + 3);
