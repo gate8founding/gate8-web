@@ -155,7 +155,7 @@
   .enquiry-gate { margin-top: 22px; padding: 26px; background: var(--ink); border: 1px dashed rgba(244,241,236,.25); display: grid; gap: 14px; justify-items: start; }
   .enquiry-gate p { font-size: 15px; color: rgba(244,241,236,.8); }
   .enquiry-gate p.alt a { color: var(--cyan); }
-  .enquire iframe { margin-top: 22px; background: #fff; }
+  .enquire iframe { margin-top: 22px; background: var(--ink-2); }
 
   /* ---- Finish / store ---- */
   .finish-box { margin-top: 34px; max-width: 760px; border: 1px solid rgba(244,241,236,.14); background: var(--ink-2); padding: 28px; }
@@ -266,6 +266,7 @@
     <a href="index.html" aria-label="GATE8 home"><img src="assets/gate8-logo-inverse.png" alt="GATE8" /></a>
     <div class="nav-right">
       <div class="progress" aria-live="polite"><span id="progressText">0 / 12 scanned</span><div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div></div>
+      <a href="#finish" data-goto="finish">Download PDF</a>
       <a href="index.html">Home</a>
     </div>
   </div>
@@ -359,6 +360,7 @@
         <div class="bar-actions">
           <button type="button" class="btn btn-ghost" id="resetColours">Reset colours</button>
           <button type="button" class="btn btn-solid" id="dlBarcode">Download my barcode (PNG)</button>
+          <button type="button" class="btn btn-ghost" data-goto="finish">Download my PDF report</button>
         </div>
         <p class="legend">Read each group left to right as digits 01 to 12. More bars = higher score. Thicker bars = higher priority (P1 is your top priority). A single faded bar is a digit you have not scanned yet.</p>
       </div>
@@ -399,6 +401,7 @@
         <div class="line"><span>This week I will…</span><textarea data-save="d4" rows="2" aria-label="This week I will"></textarea></div>
         <div class="line"><span>I want my life to reflect…</span><textarea data-save="d5" rows="2" aria-label="I want my life to reflect"></textarea></div>
       </div>
+      <div class="bar-actions no-print"><button type="button" class="btn btn-solid" data-goto="finish">Download my PDF report →</button></div>
     </div>
   </section>
 
@@ -419,7 +422,7 @@
         </label>
         <div class="finish-actions">
           <button type="submit" class="btn btn-solid" id="downloadBtn">Download my PDF</button>
-          <span class="byline" style="color:var(--dirt)">Your browser will open its print window. Choose “Save as PDF”.</span>
+          <span class="byline" style="color:var(--dirt)">Your branded GATE8 report downloads straight to your device.</span>
         </div>
         <p class="form-msg" id="formMsg" role="status" aria-live="polite"></p>
       </form>
@@ -486,7 +489,7 @@
         </div>
         <iframe hidden
           data-src="https://link.hubdub.io/widget/form/TNzJ0sIbEPKUYH9cyerb"
-          style="width:100%;height:470px;border:none;border-radius:8px"
+          style="width:100%;height:760px;border:none;border-radius:0"
           id="inline-TNzJ0sIbEPKUYH9cyerb"
           data-layout="{'id':'INLINE'}"
           data-trigger-type="alwaysShow"
@@ -496,7 +499,7 @@
           data-deactivation-type="neverDeactivate"
           data-deactivation-value=""
           data-form-name="KYD Mentoring Enquiry"
-          data-height="470"
+          data-height="760"
           data-layout-iframe-id="inline-TNzJ0sIbEPKUYH9cyerb"
           data-form-id="TNzJ0sIbEPKUYH9cyerb"
           data-cookie-consent="true"
@@ -531,6 +534,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="/assets/kyd-report.js"></script>
 <script>
 (function () {
   'use strict';
@@ -670,21 +674,46 @@
   });
   $('resetColours').addEventListener('click', function () { state.colours = new Array(12).fill(null); paintColourInputs(); drawBarcode(); save(); toast('Colours reset'); });
 
-  $('dlBarcode').addEventListener('click', function () {
-    var svg = $('barcodeSvg').cloneNode(true);
-    svg.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); svg.setAttribute('width', 2000); svg.setAttribute('height', 540);
-    var img = new Image();
-    img.onload = function () {
-      var c = document.createElement('canvas'); c.width = 2000; c.height = 540;
-      c.getContext('2d').drawImage(img, 0, 0);
-      c.toBlob(function (b) {
-        var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'my-gate8-barcode.png';
-        document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
-        toast('Barcode downloaded');
-      }, 'image/png');
+  /* ---- Branded report data, shared by the PNG card and the PDF ---- */
+  function todayText() { return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); }
+  function reportData(name) {
+    var f = {}; FIELD_KEYS.forEach(function (k) { f[k] = state[k] || ''; });
+    return {
+      name: name || 'My barcode', dateText: todayText(),
+      digits: DIGITS.map(function (d) { return { n: d.n, t: d.t }; }),
+      ratings: state.ratings, notes: state.notes, order: state.order,
+      colours: DIGITS.map(function (_, i) { return stripeColour(i); }), fields: f
     };
-    img.onerror = function () { toast('Could not create the image. Try Save as PDF instead.'); };
-    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(svg));
+  }
+  function loadImage(src) {
+    return new Promise(function (res, rej) { var im = new Image(); im.onload = function () { res(im); }; im.onerror = function () { rej(new Error('image')); }; im.src = src; });
+  }
+  function download(blob, filename) {
+    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = filename;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 1500);
+  }
+
+  // Barcode PNG: a GATE8-branded card (logo, title, name, barcode, tagline).
+  $('dlBarcode').addEventListener('click', function () {
+    var btn = this; btn.disabled = true;
+    var typed = ($('fName') && $('fName').value.trim()) || '';
+    Promise.all([
+      document.fonts.load('800 40px Poppins'), document.fonts.load('700 40px Poppins'), document.fonts.load('500 20px "JetBrains Mono"'),
+      loadImage('/assets/gate8-logo-inverse.png')
+    ]).then(function (r) {
+      var s = 1.5, c = document.createElement('canvas'); c.width = 1600 * s; c.height = 1240 * s;
+      KYDReport.drawCard(c.getContext('2d'), reportData(typed || 'My personal barcode'), { logoLight: r[3] }, c.width, c.height);
+      c.toBlob(function (b) { download(b, 'my-gate8-barcode.png'); toast('Barcode downloaded'); btn.disabled = false; }, 'image/png');
+    }).catch(function () { toast('Could not create the image. Please try again.'); btn.disabled = false; });
+  });
+
+  // Every "Download PDF" button and link takes people to the details form first.
+  document.addEventListener('click', function (e) {
+    var g = e.target.closest('[data-goto="finish"]'); if (!g) return;
+    e.preventDefault();
+    var sec = $('finish'), calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    sec.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+    setTimeout(function () { var n = $('fName'); if (n) n.focus({ preventScroll: true }); }, calm ? 0 : 450);
   });
 
   /* ---- Suggestions from the scan ---- */
@@ -800,26 +829,66 @@
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) { setMsg('Please enter a valid email address.', 'err'); $('fEmail').focus(); return; }
     if (!$('fConsent').checked) { setMsg('Please tick the box to confirm you are happy for GATE8 to store a copy.', 'err'); $('fConsent').focus(); return; }
 
+    var data = reportData(name);
     var fieldsOut = {};
     FIELD_KEYS.forEach(function (k) { fieldsOut[k] = state[k] || ''; });
     var payload = { name: name, email: email, consent: true, website: $('fWebsite').value,
       ratings: state.ratings, notes: state.notes, order: state.order, fields: fieldsOut };
+    var filename = 'Know-Your-Digits-' + (name.replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'report') + '.pdf';
 
-    btn.disabled = true; btn.textContent = 'Saving…'; setMsg('Saving a secure copy…');
-    fetch(SUBMIT_URL, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
-      .then(function (res) {
-        if (!res.ok) { var se = new Error(res.j && res.j.error ? res.j.error : ''); se.fromServer = true; throw se; }
-        setMsg('Done. A copy is stored securely with GATE8. Your PDF is opening now.', 'ok');
-        $('printHead').textContent = 'Know Your Digits™ · ' + name + ' · ' + new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-        setTimeout(function () { window.print(); }, 300);
+    btn.disabled = true; btn.textContent = 'Creating your report…'; setMsg('Creating your branded report…');
+    buildPdf(data)
+      .then(function (doc) {
+        var blob = doc.output('blob');
+        btn.textContent = 'Saving…'; setMsg('Saving a secure copy…');
+        var fd = new FormData();
+        fd.append('data', JSON.stringify(payload));
+        fd.append('pdf', blob, filename);
+        return fetch(SUBMIT_URL, { method: 'POST', credentials: 'same-origin', body: fd })
+          .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok && j.ok, j: j }; }); })
+          .then(function (res) {
+            if (!res.ok) { var se = new Error(res.j && res.j.error ? res.j.error : ''); se.fromServer = true; throw se; }
+            download(blob, filename);
+            setMsg(res.j.pdfStored === false
+              ? 'Your PDF has downloaded and your answers are stored securely with GATE8. We could not attach the PDF file itself, but we have everything we need to talk it through with you.'
+              : 'Done. Your PDF has downloaded and a copy is stored securely with GATE8.', 'ok');
+          });
       })
       .catch(function (err) {
         // Only show messages we wrote on the server. Network or browser errors get the friendly default.
-        setMsg((err && err.fromServer && err.message) || 'We could not store a copy just now, so we have not opened your PDF. Please try again in a moment, or email james@wearegate8.com.', 'err');
+        setMsg((err && err.fromServer && err.message) || 'We could not create or store your report just now, so we have not downloaded it. Please try again in a moment, or email james@wearegate8.com.', 'err');
       })
       .then(function () { btn.disabled = false; btn.textContent = 'Download my PDF'; });
   });
+
+  // Loads jsPDF, the brand fonts and logos on demand (only when someone downloads), then builds the report.
+  var pdfAssets = null;
+  function b64(url) {
+    return fetch(url).then(function (r) { if (!r.ok) throw new Error(url); return r.arrayBuffer(); }).then(function (buf) {
+      var bytes = new Uint8Array(buf), s = '', chunk = 0x8000;
+      for (var i = 0; i < bytes.length; i += chunk) s += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+      return btoa(s);
+    });
+  }
+  function dataUrl(url) { return b64(url).then(function (x) { return 'data:image/png;base64,' + x; }); }
+  function loadScript(src) {
+    return new Promise(function (res, rej) { var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function () { rej(new Error(src)); }; document.head.appendChild(s); });
+  }
+  function buildPdf(data) {
+    if (!pdfAssets) {
+      var fonts = { xb: 'Poppins-ExtraBold', b: 'Poppins-Bold', sb: 'Poppins-SemiBold', r: 'Archivo-Regular', rb: 'Archivo-Bold', m: 'JetBrainsMono-Medium' }, keys = Object.keys(fonts);
+      pdfAssets = Promise.all([
+        window.jspdf ? 0 : loadScript('/assets/vendor/jspdf.umd.min.js'),
+        Promise.all(keys.map(function (k) { return b64('/assets/fonts/' + fonts[k] + '.ttf'); })),
+        dataUrl('/assets/gate8-logo.png'), dataUrl('/assets/gate8-logo-inverse.png')
+      ]).then(function (r) {
+        var f = {}; keys.forEach(function (k, i) { f[k] = r[1][i]; });
+        return { fonts: f, logoDark: r[2], logoLight: r[3] };
+      });
+      pdfAssets.catch(function () { pdfAssets = null; });   // allow a retry after a network failure
+    }
+    return pdfAssets.then(function (a) { return KYDReport.buildPdf(window.jspdf.jsPDF, data, a); });
+  }
 
   /* ---- Work with Shanaze: load the enquiry form only after the visitor agrees to cookies ---- */
   var loadFormBtn = $('loadEnquiryForm');

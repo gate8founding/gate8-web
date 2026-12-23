@@ -9,11 +9,14 @@
 //      preview. A correct password sets a signed, HttpOnly session cookie (7 days). Set
 //      PAGE_PUBLIC to "true" in wrangler.jsonc to open it up.
 //   2. POST /know-your-digits-mentoring/submit: stores a copy of the visitor's digits in
-//      the Gate8 GoHighLevel sub-account (contact + tag + note).
+//      the Gate8 GoHighLevel sub-account (contact + tag + note) and attaches their branded
+//      PDF report to the contact's "kyd_mentoring" file-upload custom field.
 //
 // Configuration (Cloudflare dashboard > Workers & Pages > gate8-web > Settings > Variables and secrets):
 //   PREVIEW_PASSWORD   secret   the preview password. If missing while the page is not public, the page stays locked (fail closed).
-//   GHL_PRIVATE_TOKEN  secret   GoHighLevel Private Integration token for the Gate8 sub-account (contacts.readonly + contacts.write).
+//   GHL_PRIVATE_TOKEN  secret   GoHighLevel Private Integration token for the Gate8 sub-account.
+//                               Scopes: contacts.readonly, contacts.write, forms.write (file upload), locations/customFields.readonly (field lookup).
+//   GHL_KYD_FIELD_ID   var      optional. The kyd_mentoring custom field's ID. If unset, it is looked up by key (needs the customFields scope).
 //   GHL_LOCATION_ID    var      Gate8 sub-account (location) ID. Set in wrangler.jsonc.
 //   PAGE_PUBLIC        var      "true" removes the password gate. Set in wrangler.jsonc.
 
@@ -21,6 +24,9 @@ const GHL = 'https://services.leadconnectorhq.com';
 const PAGE = '/know-your-digits-mentoring';
 const SUBMIT = PAGE + '/submit';
 const TAG = 'KYD-Questionnaire';
+const KYD_FIELD_KEY = 'kyd_mentoring';   // GHL file-upload custom field that holds the visitor's PDF report
+const MAX_PDF_BYTES = 4 * 1024 * 1024;
+const MAX_BODY_BYTES = MAX_PDF_BYTES + 200 * 1024;
 
 const DIGITS = [
   '01 Physical Wellbeing', '02 Purpose & Calling', '03 Spirituality & Faith', '04 Identity & Self-Worth',
@@ -264,8 +270,21 @@ async function handleSubmit(request, env, url) {
     return json({ error: 'Saving a copy is not available right now. Please email james@wearegate8.com.' }, 500);
   }
 
-  const raw = await request.text();
+  // The page sends multipart: "data" (JSON text) and "pdf" (the branded report the visitor is downloading).
+  if (!(request.headers.get('Content-Type') || '').toLowerCase().includes('multipart/form-data')) return json({ error: 'Invalid request' }, 400);
+  if ((+request.headers.get('Content-Length') || 0) > MAX_BODY_BYTES) return json({ error: 'That report is too large to save.' }, 413);
+  let form;
+  try { form = await request.formData(); } catch (_) { return json({ error: 'Invalid request' }, 400); }
+  const raw = form.get('data');
+  if (typeof raw !== 'string') return json({ error: 'Invalid request' }, 400);
   if (raw.length > 60000) return json({ error: 'That is too much text to save. Please shorten your notes a little.' }, 413);
+  const pdfPart = form.get('pdf');
+  let pdf = null;
+  if (pdfPart && typeof pdfPart === 'object' && typeof pdfPart.arrayBuffer === 'function') {
+    pdf = await pdfPart.arrayBuffer();
+    const head = new TextDecoder().decode(new Uint8Array(pdf.slice(0, 5)));
+    if (pdf.byteLength > MAX_PDF_BYTES || pdf.byteLength < 1000 || head !== '%PDF-') return json({ error: 'Invalid request' }, 400);
+  }
   let body;
   try { body = JSON.parse(raw); } catch (_) { return json({ error: 'Invalid request' }, 400); }
   if (!body || typeof body !== 'object') return json({ error: 'Invalid request' }, 400);
@@ -274,6 +293,7 @@ async function handleSubmit(request, env, url) {
   if (clean(body.website, 200)) return json({ ok: true });
 
   if (body.consent !== true) return json({ error: 'Please tick the box to confirm you are happy for GATE8 to store a copy.' }, 400);
+  if (!pdf) return json({ error: 'Invalid request' }, 400);
 
   const email = clean(body.email, 200).toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json({ error: 'Please enter a valid email address.' }, 400);
@@ -291,8 +311,6 @@ async function handleSubmit(request, env, url) {
   const notes = Array.isArray(body.notes) ? body.notes : [];
   const fields = body.fields && typeof body.fields === 'object' ? body.fields : {};
 
-  const note = buildNote({ name, email, ratings, order, notes, fields });
-
   const headers = {
     Authorization: `Bearer ${token}`,
     Version: '2021-07-28',
@@ -301,6 +319,7 @@ async function handleSubmit(request, env, url) {
   };
   const base = env.GHL_API_BASE || GHL; // GHL_API_BASE is only ever set when testing against a mock
 
+  let pdfStored = false;
   try {
     const upsert = await fetch(`${base}/contacts/upsert`, {
       method: 'POST',
@@ -322,6 +341,16 @@ async function handleSubmit(request, env, url) {
     const tag = await fetch(`${base}/contacts/${id}/tags`, { method: 'POST', headers, body: JSON.stringify({ tags: [TAG] }) });
     if (!tag.ok) throw new Error(`GHL tag failed ${tag.status} ${await tag.text().catch(() => '')}`);
 
+    // Attach the PDF to the contact's file-upload custom field. The answers are already safe
+    // in GHL by this point, so a failure here is logged and recorded in the note, not fatal.
+    try {
+      await attachPdf({ env, base, token, locationId, contactId: id, pdf, filename: pdfFilename(name) });
+      pdfStored = true;
+    } catch (err) {
+      console.error('GHL pdf attach failed: ' + String(err && err.message ? err.message : err));
+    }
+
+    const note = buildNote({ name, email, ratings, order, notes, fields, pdfStored });
     const noteRes = await fetch(`${base}/contacts/${id}/notes`, { method: 'POST', headers, body: JSON.stringify({ body: note }) });
     if (!noteRes.ok) throw new Error(`GHL note failed ${noteRes.status} ${await noteRes.text().catch(() => '')}`);
   } catch (err) {
@@ -329,16 +358,63 @@ async function handleSubmit(request, env, url) {
     return json({ error: 'We could not store a copy just now, so we have not opened your PDF. Please try again in a moment, or email james@wearegate8.com.' }, 502);
   }
 
-  return json({ ok: true });
+  return json({ ok: true, pdfStored });
 }
 
-function buildNote({ name, email, ratings, order, notes, fields }) {
+function pdfFilename(name) {
+  const slug = name.normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'report';
+  return `Know-Your-Digits-${slug}-${new Date().toISOString().slice(0, 10)}.pdf`;
+}
+
+// The file-upload custom field's ID. GHL_KYD_FIELD_ID (a plain var) wins; otherwise it is looked
+// up by its key, "kyd_mentoring", which needs the "View Custom Fields" scope.
+let fieldIdCache = null;
+async function kydFieldId(env, base, headers, locationId) {
+  if (env.GHL_KYD_FIELD_ID) return env.GHL_KYD_FIELD_ID;
+  if (fieldIdCache) return fieldIdCache;
+  const res = await fetch(`${base}/locations/${locationId}/customFields?model=contact`, { headers });
+  if (!res.ok) throw new Error(`GHL custom field lookup failed ${res.status} ${await res.text().catch(() => '')}`);
+  const list = ((await res.json().catch(() => ({}))) || {}).customFields || [];
+  const norm = (s) => String(s || '').toLowerCase().replace(/^contact\./, '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+  const f = list.find((x) => norm(x.fieldKey) === KYD_FIELD_KEY) || list.find((x) => norm(x.name) === KYD_FIELD_KEY);
+  if (!f || !f.id) throw new Error(`GHL custom field "${KYD_FIELD_KEY}" not found`);
+  if (f.dataType && f.dataType !== 'FILE_UPLOAD') console.error(`GHL custom field "${KYD_FIELD_KEY}" is ${f.dataType}, not FILE_UPLOAD`);
+  fieldIdCache = f.id;
+  return f.id;
+}
+
+async function attachPdf({ env, base, token, locationId, contactId, pdf, filename }) {
+  const jsonHeaders = { Authorization: `Bearer ${token}`, Version: '2021-07-28', Accept: 'application/json' };
+  const fieldId = await kydFieldId(env, base, jsonHeaders, locationId);
+  // Multipart: no Content-Type header here, so fetch adds the boundary itself.
+  const send = (version) => {
+    const fd = new FormData();
+    fd.append(`${fieldId}_${crypto.randomUUID()}`, new Blob([pdf], { type: 'application/pdf' }), filename);
+    return fetch(`${base}/forms/upload-custom-files?contactId=${encodeURIComponent(contactId)}&locationId=${encodeURIComponent(locationId)}`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${token}`, Version: version, Accept: 'application/json' },
+      body: fd,
+    });
+  };
+  // GHL's docs and its live API disagree about the Version header, so try the common one first.
+  let res = await send('2021-07-28');
+  if (!res.ok && res.status !== 401 && res.status !== 403) res = await send('v4');
+  if (!res.ok) {
+    fieldIdCache = null;   // the field may have been deleted and recreated: look it up again next time
+    throw new Error(`GHL file upload failed ${res.status} ${await res.text().catch(() => '')}`);
+  }
+}
+
+function buildNote({ name, email, ratings, order, notes, fields, pdfStored }) {
   const out = [];
   out.push('KNOW YOUR DIGITS · pre-mentoring questionnaire');
   out.push(`Submitted: ${new Date().toISOString()}`);
   out.push(`Name: ${name}`);
   out.push(`Email: ${email}`);
   out.push('Consent: ticked on the page to store a copy with GATE8 when downloading the PDF.');
+  out.push(pdfStored
+    ? `PDF report: attached to this contact in the custom field "${KYD_FIELD_KEY}".`
+    : 'PDF report: NOT attached (the upload to GoHighLevel failed). The answers below are complete.');
   out.push('');
   out.push('PRIORITIES AND SCORES (1 = top priority)');
   order.forEach((i, pos) => {
