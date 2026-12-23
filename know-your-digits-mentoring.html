@@ -892,9 +892,9 @@
 
   /* ---- Work with Shanaze: load the enquiry form only after the visitor agrees to cookies ---- */
   // The route someone clicked is passed into the GHL form as a URL parameter, which GHL uses to
-  // pre-fill a field whose "Query Key" is "route" (a dropdown with RESET, REBUILD, BREAKTHROUGH, PERFORM).
+  // pre-fill a field whose Unique Key is "kyd_route" (a dropdown with RESET, REBUILD, BREAKTHROUGH, PERFORM).
   // Only the route name is sent, nothing personal.
-  var ENQ_ROUTE_KEY = 'route', enqRoute = '';
+  var ENQ_ROUTE_KEY = 'kyd_route', enqRoute = '';
   function enquirySrc() {
     var f = $('inline-TNzJ0sIbEPKUYH9cyerb'), base = f.getAttribute('data-src');
     return enqRoute ? base + (base.indexOf('?') < 0 ? '?' : '&') + ENQ_ROUTE_KEY + '=' + encodeURIComponent(enqRoute) : base;
